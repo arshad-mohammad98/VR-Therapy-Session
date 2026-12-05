@@ -235,19 +235,20 @@ Full column definitions, foreign keys, indexes, and ER diagrams are documented i
 
 ## 10. Screenshots (`/docs/screenshots/`)
 
-Capture screenshots using the checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md) and place them in `docs/screenshots/`. Once added, they render below *(currently linked as placeholders pending screenshot capture)*:
+Screenshots added under `docs/screenshots/` are tracked using [`docs/screenshots/README.md`](docs/screenshots/README.md):
 
-| Screen | Screenshot Preview Link |
+| Screen | Screenshot Preview |
 | :--- | :--- |
-| Login Page | ![Login Screen](docs/screenshots/01-login.png) |
-| Therapist Dashboard | ![Therapist Dashboard](docs/screenshots/02-therapist-dashboard.png) |
-| VR Session Designer | ![Session Design](docs/screenshots/03-session-design.png) |
-| Live VR Control Room | ![Live Control Room](docs/screenshots/04-live-control-room.png) |
-| Device Pairing | ![Device Pairing](docs/screenshots/05-device-pairing.png) |
-| Immersive VR Session | ![VR Session](docs/screenshots/06-vr-session.png) |
-| Patient Dashboard | ![Patient Dashboard](docs/screenshots/07-patient-dashboard.png) |
-| Admin Status & JDBC Health | ![Admin Status](docs/screenshots/08-admin-status.png) |
-| Database ER Diagram | ![ER Diagram](docs/screenshots/09-er-diagram.png) |
+| Login Page | ![Login Screen](docs/screenshots/Login.png) |
+| Therapist Dashboard | ![Therapist Dashboard](docs/screenshots/Therapist%20Dashboard.png) |
+| VR Session Designer | ![Session Design](docs/screenshots/03-session-design.png) *(pending capture)* |
+| Live VR Control Room | ![Live Control Room](docs/screenshots/Live%20Room.png) |
+| Device Pairing | ![Device Pairing](docs/screenshots/05-device-pairing.png) *(pending capture)* |
+| Immersive VR Session | ![VR Session](docs/screenshots/VR.png) |
+| Patient Dashboard | ![Patient Dashboard](docs/screenshots/Patient%20Dashboard.png) |
+| Admin Dashboard | ![Admin Dashboard](docs/screenshots/Admin%20Dashboard.png) |
+| Admin Status & JDBC Health | ![Admin JDBC Health](docs/screenshots/Admin%20JDBC.png) |
+| Database ER Diagram | ![ER Diagram](docs/screenshots/ER%20Diagram.png) |
 
 ---
 
