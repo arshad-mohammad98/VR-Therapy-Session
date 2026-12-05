@@ -1,7 +1,6 @@
 package com.vrtherapy.servlet;
 
 import com.vrtherapy.model.EnvironmentType;
-import com.vrtherapy.model.ExposureLevel;
 import com.vrtherapy.model.TherapyPlan;
 import com.vrtherapy.service.TherapyPlanService;
 import com.vrtherapy.service.impl.TherapyPlanServiceImpl;
@@ -11,9 +10,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
 
+/**
+ * Controller managing graduated exposure therapy hierarchy ladders and
+ * threshold-based tier unlocking for multi-week treatment plans.
+ */
 @WebServlet(name = "HierarchyServlet", urlPatterns = {"/therapist/hierarchy"})
 public class HierarchyServlet extends BaseServlet {
 

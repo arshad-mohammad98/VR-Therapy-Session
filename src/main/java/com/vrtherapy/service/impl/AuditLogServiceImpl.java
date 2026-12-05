@@ -13,6 +13,9 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service implementation recording and querying immutable security and clinical audit logs.
+ */
 public class AuditLogServiceImpl implements AuditLogService {
 
     private static final Logger logger = LoggerFactory.getLogger(AuditLogServiceImpl.class);

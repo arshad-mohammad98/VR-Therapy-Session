@@ -13,11 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link AuditLogDao} managing immutable security and
+ * clinical audit events in {@code audit_logs}.
+ */
 public class AuditLogDaoImpl extends BaseJdbcDao implements AuditLogDao {
 
     @Override
     public Optional<AuditLog> findById(Long id) {
-        String sql = "SELECT * FROM audit_logs WHERE id = ?";
+        String sql = "SELECT al.*, COALESCE(u.username, 'system') AS actor_username " +
+                "FROM audit_logs al LEFT JOIN users u ON al.user_id = u.id WHERE al.id = ?";
         Connection conn = getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
@@ -36,7 +41,8 @@ public class AuditLogDaoImpl extends BaseJdbcDao implements AuditLogDao {
 
     @Override
     public List<AuditLog> findRecent(int limit) {
-        String sql = "SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?";
+        String sql = "SELECT al.*, COALESCE(u.username, 'system') AS actor_username " +
+                "FROM audit_logs al LEFT JOIN users u ON al.user_id = u.id ORDER BY al.created_at DESC LIMIT ?";
         List<AuditLog> list = new ArrayList<>();
         Connection conn = getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -56,7 +62,8 @@ public class AuditLogDaoImpl extends BaseJdbcDao implements AuditLogDao {
 
     @Override
     public List<AuditLog> findByUserId(Long userId) {
-        String sql = "SELECT * FROM audit_logs WHERE user_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT al.*, COALESCE(u.username, 'system') AS actor_username " +
+                "FROM audit_logs al LEFT JOIN users u ON al.user_id = u.id WHERE al.user_id = ? ORDER BY al.created_at DESC";
         List<AuditLog> list = new ArrayList<>();
         Connection conn = getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -144,6 +151,7 @@ public class AuditLogDaoImpl extends BaseJdbcDao implements AuditLogDao {
         al.setId(rs.getLong("id"));
         long uid = rs.getLong("user_id");
         if (!rs.wasNull()) al.setUserId(uid);
+        al.setActorUsername(rs.getString("actor_username"));
         al.setAction(rs.getString("action"));
         al.setDetails(rs.getString("details"));
         al.setIpAddress(rs.getString("ip_address"));

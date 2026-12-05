@@ -4,70 +4,69 @@
 <c:set var="pageTitle" value="Therapeutic Messaging Thread" />
 <jsp:include page="../layout/header.jsp" />
 
-<div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 1.85rem; font-weight: 700; color: #0f172a;">Therapeutic Messaging &amp; Guidance</h1>
-    <p style="color: #64748b; margin-top: 0.25rem;">
-        Direct asynchronous messaging thread between patient and assigned therapist.
-    </p>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Therapeutic Messaging &amp; Guidance</h1>
+        <p class="page-subtitle">Direct asynchronous messaging thread between patient and assigned therapist.</p>
+    </div>
 </div>
 
-<div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: 1.5rem; background: white; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; min-height: 550px;">
-    <!-- Contacts Sidebar -->
-    <div style="border-right: 1px solid #e2e8f0; background: #f8fafc; padding: 1.25rem;">
-        <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 1rem; text-transform: uppercase;">Contacts</h3>
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+<div class="chat-shell">
+    <aside class="chat-sidebar" aria-label="Messaging Contacts">
+        <h2 class="stat-label" style="margin-bottom: 0.85rem;">Contacts</h2>
+        <div class="stack-col-sm" style="gap: 0.45rem;">
             <c:forEach var="c" items="${contacts}">
                 <a href="${pageContext.request.contextPath}/messages?userId=${c.id}"
-                   style="display: block; padding: 0.75rem 1rem; border-radius: 8px; text-decoration: none; font-size: 0.9rem; font-weight: 600; background: ${c.id == chatPartner.id ? '#e0f2fe' : 'transparent'}; color: ${c.id == chatPartner.id ? '#0284c7' : '#334155'};">
-                    ${c.fullName}
-                    <span style="display: block; font-size: 0.75rem; color: #64748b; font-weight: normal;">${c.role}</span>
+                   class="nav-item ${c.id == chatPartner.id ? 'active' : ''}"
+                   style="display: block; white-space: normal; padding: 0.65rem 0.8rem;">
+                    <div><strong>${c.fullName}</strong></div>
+                    <div class="stat-subtext">${c.role}</div>
                 </a>
             </c:forEach>
         </div>
-    </div>
+    </aside>
 
-    <!-- Active Chat Conversation -->
-    <div style="display: flex; flex-direction: column; padding: 1.5rem;">
+    <section class="chat-main" aria-label="Conversation">
         <c:choose>
             <c:when test="${not empty chatPartner}">
-                <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <h2 style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">${chatPartner.fullName}</h2>
-                        <span style="font-size: 0.8rem; color: #64748b;">${chatPartner.role}</span>
-                    </div>
+                <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.85rem; margin-bottom: 1rem;">
+                    <h2 style="font-size: 1.15rem; font-weight: 700;">${chatPartner.fullName}</h2>
+                    <span class="stat-subtext">${chatPartner.role}</span>
                 </div>
 
-                <!-- Messages Log -->
-                <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding-right: 0.5rem;">
+                <div class="chat-messages">
                     <c:forEach var="msg" items="${conversation}">
                         <c:set var="isMe" value="${msg.senderId == sessionScope.currentUser.id}" />
                         <div style="display: flex; flex-direction: column; align-items: ${isMe ? 'flex-end' : 'flex-start'};">
-                            <div style="max-width: 70%; padding: 0.85rem 1.15rem; border-radius: 12px; font-size: 0.9rem; background: ${isMe ? '#0284c7' : '#f1f5f9'}; color: ${isMe ? 'white' : '#1e293b'};">
+                            <div class="chat-bubble ${isMe ? 'chat-bubble-me' : 'chat-bubble-them'}">
                                 ${msg.messageContent}
                             </div>
-                            <span style="font-size: 0.7rem; color: #94a3b8; margin-top: 0.25rem;">${msg.sentAt}</span>
+                            <span class="stat-subtext" style="font-size: 0.72rem; margin-top: 0.25rem;">${msg.sentAt}</span>
                         </div>
                     </c:forEach>
                 </div>
 
-                <!-- Compose Input -->
-                <form action="${pageContext.request.contextPath}/messages" method="post" style="display: flex; gap: 0.75rem; margin-top: 1rem; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+                <form action="${pageContext.request.contextPath}/messages" method="post"
+                      style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;"
+                      data-validate="true">
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                     <input type="hidden" name="recipientId" value="${chatPartner.id}" />
-                    <input type="text" name="content" required placeholder="Type clinical guidance or question..."
-                           style="flex: 1; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem;" />
-                    <button type="submit" style="padding: 0.75rem 1.5rem; background: #0284c7; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
-                        Send
-                    </button>
+                    <div style="flex: 1; min-width: 190px;">
+                        <label for="messageContent" class="sr-only">Message</label>
+                        <input type="text" id="messageContent" name="content" class="form-control" required
+                               data-error-required="Enter a message before sending."
+                               placeholder="Type clinical guidance or question..." />
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-loading-text="Sending...">Send</button>
                 </form>
             </c:when>
             <c:otherwise>
-                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #64748b;">
-                    Select a contact from the left sidebar to open the conversation thread.
+                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); padding: 2rem; text-align: center;">
+                    Select a contact from the contacts list to open the conversation thread.
                 </div>
             </c:otherwise>
         </c:choose>
-    </div>
+    </section>
 </div>
 
 <jsp:include page="../layout/footer.jsp" />

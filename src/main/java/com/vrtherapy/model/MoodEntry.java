@@ -9,6 +9,7 @@ public class MoodEntry extends BaseEntity {
 
     private Long patientId;
     private int score;
+    private int energyLevel = 5;
     private String primaryEmotion;
     private String notes;
     private LocalDateTime recordedAt;
@@ -41,6 +42,17 @@ public class MoodEntry extends BaseEntity {
 
     public void setScore(int score) {
         this.score = score;
+        if (this.energyLevel == 5 && score > 0) {
+            this.energyLevel = score;
+        }
+    }
+
+    public int getEnergyLevel() {
+        return energyLevel;
+    }
+
+    public void setEnergyLevel(int energyLevel) {
+        this.energyLevel = energyLevel;
     }
 
     public String getPrimaryEmotion() {

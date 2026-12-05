@@ -4,25 +4,24 @@
 <c:set var="pageTitle" value="Live Session Control Room" />
 <jsp:include page="../layout/header.jsp" />
 
-<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+<div class="page-header">
     <div>
-        <h1 style="font-size: 1.85rem; font-weight: 700; color: #0f172a;">Live Remote-Guided Control Room</h1>
-        <p style="color: #64748b; margin-top: 0.25rem;">
+        <h1 class="page-title">Live Remote-Guided Control Room</h1>
+        <p class="page-subtitle">
             Real-time biometric telemetry, procedural stimulus steering, and crisis safety override.
         </p>
     </div>
     <c:if test="${not empty activeSession}">
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <span class="badge" style="background: ${activeSession.state == 'ACTIVE' ? '#d1fae5' : '#fee2e2'}; color: ${activeSession.state == 'ACTIVE' ? '#065f46' : '#991b1b'}; font-size: 0.9rem; padding: 0.4rem 0.85rem;">
+        <div class="btn-group">
+            <span class="badge ${activeSession.state == 'ACTIVE' ? 'badge-success' : 'badge-danger'}" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
                 ● STATE: ${activeSession.state}
             </span>
-            <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="display: inline;" onsubmit="return confirm('Trigger emergency abort? This will halt VR and alert safety teams.');">
+            <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="display: inline;"
+                  onsubmit="return confirm('Trigger emergency abort? This will halt VR and alert safety teams.');">
                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                 <input type="hidden" name="action" value="emergencyStop" />
                 <input type="hidden" name="sessionId" value="${activeSession.id}" />
-                <button type="submit" style="padding: 0.5rem 1rem; background: #dc2626; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 4px rgba(220,38,38,0.3);">
-                    🛑 EMERGENCY STOP
-                </button>
+                <button type="submit" class="btn btn-danger">🛑 EMERGENCY STOP</button>
             </form>
         </div>
     </c:if>
@@ -30,58 +29,53 @@
 
 <c:choose>
     <c:when test="${not empty activeSession}">
-        <!-- Top Biometrics & Live Telemetry Stream -->
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 1.5rem;">
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Heart Rate</div>
-                <div id="liveBpm" style="font-size: 2.2rem; font-weight: 800; color: #ef4444; margin-top: 0.25rem;">-- bpm</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Target: 60 - 90 bpm</div>
+        <div class="stat-grid">
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Heart Rate</div>
+                <div id="liveBpm" class="stat-value stat-value-danger">-- bpm</div>
+                <div class="stat-subtext">Target: 60 - 90 bpm</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Stress Index</div>
-                <div id="liveStress" style="font-size: 2.2rem; font-weight: 800; color: #f59e0b; margin-top: 0.25rem;">-- / 10</div>
-                <div style="font-size: 0.75rem; color: #64748b;">GSR / Subjective Gauge</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Stress Index</div>
+                <div id="liveStress" class="stat-value stat-value-warning">-- / 10</div>
+                <div class="stat-subtext">GSR / Subjective Gauge</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Current Intensity</div>
-                <div id="liveIntensity" style="font-size: 2.2rem; font-weight: 800; color: #0284c7; margin-top: 0.25rem;">${activeSession.currentIntensity} / 5</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Stimulus Exposure Tier</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Current Intensity</div>
+                <div id="liveIntensity" class="stat-value">${activeSession.currentIntensity} / 5</div>
+                <div class="stat-subtext">Stimulus Exposure Tier</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Elapsed Timer</div>
-                <div id="liveTimer" style="font-size: 2.2rem; font-weight: 800; color: #10b981; margin-top: 0.25rem;">00:00</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Active Immersion Time</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Elapsed Timer</div>
+                <div id="liveTimer" class="stat-value stat-value-green">00:00</div>
+                <div class="stat-subtext">Active Immersion Time</div>
             </div>
         </div>
 
-        <!-- Telemetry Chart & VR Remote Control Pad -->
-        <div style="display: grid; grid-template-columns: 1.6fr 1.2fr; gap: 1.5rem; margin-bottom: 2rem;">
-            <!-- Real-Time Chart -->
-            <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a;">Physiological Vitals Stream (2s AJAX Polling)</h3>
-                    <span id="streamStatus" style="font-size: 0.8rem; color: #10b981;">● Connected</span>
+        <div class="split-layout-wide">
+            <section class="card" style="margin-bottom: 0;">
+                <div class="card-header-row">
+                    <h2 class="card-title">Physiological Vitals Stream (2s AJAX Polling)</h2>
+                    <span id="streamStatus" class="badge badge-info" aria-live="polite">⏳ Connecting...</span>
                 </div>
-                <div style="height: 280px; position: relative;">
+                <div class="chart-box">
                     <canvas id="telemetryChart"></canvas>
                 </div>
-            </div>
+            </section>
 
-            <!-- Remote Stimulus Adjustments -->
-            <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 1.25rem;">
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a;">Live Parameter Steering</h3>
+            <section class="card stack-col" style="margin-bottom: 0;">
+                <h2 class="card-title">Live Parameter Steering</h2>
 
-                <!-- Intensity Steering -->
                 <div>
-                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem;">Adjust Intensity (Tier 1 - 5)</label>
-                    <div style="display: flex; gap: 0.5rem;">
+                    <span class="form-label" style="margin-bottom: 0.5rem;">Adjust Intensity (Tier 1 - 5)</span>
+                    <div class="btn-group">
                         <c:forEach var="lvl" begin="1" end="5">
-                            <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="flex: 1;">
+                            <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="flex: 1; min-width: 44px;">
                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                                 <input type="hidden" name="action" value="changeIntensity" />
                                 <input type="hidden" name="sessionId" value="${activeSession.id}" />
                                 <input type="hidden" name="intensity" value="${lvl}" />
-                                <button type="submit" style="width: 100%; padding: 0.5rem; border-radius: 6px; font-weight: 700; border: 1px solid #cbd5e1; cursor: pointer; background: ${activeSession.currentIntensity == lvl ? '#0284c7' : '#f8fafc'}; color: ${activeSession.currentIntensity == lvl ? 'white' : '#334155'};">
+                                <button type="submit" class="btn btn-sm btn-block ${activeSession.currentIntensity == lvl ? 'btn-primary' : 'btn-outline'}">
                                     ${lvl}
                                 </button>
                             </form>
@@ -89,67 +83,57 @@
                     </div>
                 </div>
 
-                <!-- Environment Switch -->
                 <div>
-                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem;">Switch Environment</label>
+                    <label for="liveEnvironment" class="form-label" style="margin-bottom: 0.45rem;">Switch Environment</label>
                     <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="display: flex; gap: 0.5rem;">
                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                         <input type="hidden" name="action" value="changeEnvironment" />
                         <input type="hidden" name="sessionId" value="${activeSession.id}" />
-                        <select name="environment" style="flex: 1; padding: 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.85rem;">
+                        <select id="liveEnvironment" name="environment" class="form-control" style="flex: 1;">
                             <c:forEach var="env" items="${environments}">
                                 <option value="${env.name()}" ${activeSession.currentEnvironment == env ? 'selected' : ''}>${env.displayName}</option>
                             </c:forEach>
                         </select>
-                        <button type="submit" style="padding: 0.5rem 0.85rem; background: #0d9488; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-                            Switch
-                        </button>
+                        <button type="submit" class="btn btn-secondary">Switch</button>
                     </form>
                 </div>
 
-                <!-- Guided Breathing Toggle -->
-                <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div class="list-item-card card-header-row" style="margin-bottom: 0;">
                     <div>
-                        <div style="font-size: 0.85rem; font-weight: 600; color: #334155;">Guided Breathing Sphere</div>
-                        <div style="font-size: 0.75rem; color: #64748b;">Status: ${activeSession.breathingGuideActive ? 'Active Pulsing' : 'Off'}</div>
+                        <div class="form-label">Guided Breathing Sphere</div>
+                        <div class="stat-subtext">Status: ${activeSession.breathingGuideActive ? 'Active Pulsing' : 'Off'}</div>
                     </div>
                     <form action="${pageContext.request.contextPath}/therapist/live-control" method="post">
                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                         <input type="hidden" name="action" value="toggleBreathing" />
                         <input type="hidden" name="sessionId" value="${activeSession.id}" />
                         <input type="hidden" name="active" value="${!activeSession.breathingGuideActive}" />
-                        <button type="submit" style="padding: 0.4rem 0.85rem; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; background: ${activeSession.breathingGuideActive ? '#f59e0b' : '#10b981'}; color: white; border: none;">
+                        <button type="submit" class="btn btn-sm ${activeSession.breathingGuideActive ? 'btn-warning' : 'btn-success'}">
                             ${activeSession.breathingGuideActive ? 'Stop Guide' : 'Start Guide'}
                         </button>
                     </form>
                 </div>
 
-                <!-- In-VR Text Prompt -->
                 <div>
-                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem;">Transmit Prompt to Patient VR HUD</label>
-                    <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="display: flex; gap: 0.5rem;">
+                    <label for="promptText" class="form-label" style="margin-bottom: 0.45rem;">Transmit Prompt to Patient VR HUD</label>
+                    <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="display: flex; gap: 0.5rem;" data-validate="true">
                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                         <input type="hidden" name="action" value="sendPrompt" />
                         <input type="hidden" name="sessionId" value="${activeSession.id}" />
-                        <input type="text" name="promptText" placeholder="e.g. Focus on your exhalation..." required
-                               style="flex: 1; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.85rem;" />
-                        <button type="submit" style="padding: 0.5rem 0.85rem; background: #6366f1; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-                            Send
-                        </button>
+                        <input type="text" id="promptText" name="promptText" class="form-control" style="flex: 1;"
+                               placeholder="e.g. Focus on your exhalation..." required />
+                        <button type="submit" class="btn btn-accent">Send</button>
                     </form>
                 </div>
 
-                <!-- Session State Controls -->
-                <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+                <div class="btn-group">
                     <c:choose>
                         <c:when test="${activeSession.state == 'ACTIVE'}">
                             <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="flex: 1;">
                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                                 <input type="hidden" name="action" value="pause" />
                                 <input type="hidden" name="sessionId" value="${activeSession.id}" />
-                                <button type="submit" style="width: 100%; padding: 0.6rem; background: #f59e0b; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-                                    ⏸ Pause
-                                </button>
+                                <button type="submit" class="btn btn-warning btn-block">⏸ Pause</button>
                             </form>
                         </c:when>
                         <c:otherwise>
@@ -157,9 +141,7 @@
                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                                 <input type="hidden" name="action" value="resume" />
                                 <input type="hidden" name="sessionId" value="${activeSession.id}" />
-                                <button type="submit" style="width: 100%; padding: 0.6rem; background: #10b981; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-                                    ▶ Resume
-                                </button>
+                                <button type="submit" class="btn btn-success btn-block">▶ Resume</button>
                             </form>
                         </c:otherwise>
                     </c:choose>
@@ -168,12 +150,10 @@
                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                         <input type="hidden" name="action" value="complete" />
                         <input type="hidden" name="sessionId" value="${activeSession.id}" />
-                        <button type="submit" style="width: 100%; padding: 0.6rem; background: #0284c7; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-                            ✓ Conclude Session
-                        </button>
+                        <button type="submit" class="btn btn-primary btn-block">✓ Conclude Session</button>
                     </form>
                 </div>
-            </div>
+            </section>
         </div>
 
         <script>
@@ -186,16 +166,16 @@
                     {
                         label: 'Heart Rate (bpm)',
                         data: [],
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderColor: '#b91c1c',
+                        backgroundColor: 'rgba(185, 28, 28, 0.1)',
                         tension: 0.3,
                         yAxisID: 'y'
                     },
                     {
                         label: 'Stress Index (1-10)',
                         data: [],
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        borderColor: '#b45309',
+                        backgroundColor: 'rgba(180, 83, 9, 0.1)',
                         tension: 0.3,
                         yAxisID: 'y1'
                     }
@@ -219,14 +199,21 @@
             document.getElementById('liveTimer').innerText = m + ':' + s;
         }, 1000);
 
-        // 2-second AJAX polling from Java Telemetry API
         function pollTelemetry() {
-            fetch('${pageContext.request.contextPath}/api/telemetry?liveId=${activeSession.id}')
-                .then(res => res.json())
+            const statusEl = document.getElementById('streamStatus');
+            fetch('${pageContext.request.contextPath}/api/telemetry?liveSessionId=${activeSession.id}')
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(data => {
-                    if (data && data.heartRate) {
-                        document.getElementById('liveBpm').innerText = data.heartRate + ' bpm';
-                        document.getElementById('liveStress').innerText = data.stressRating + ' / 10';
+                    const hr = data.currentHeartRate || data.heartRate;
+                    const stress = data.currentStressScore || data.stressRating;
+                    if (hr) {
+                        document.getElementById('liveBpm').innerText = hr + ' bpm';
+                        document.getElementById('liveStress').innerText = stress + ' / 10';
+                        statusEl.textContent = '● Live Stream Active';
+                        statusEl.className = 'badge badge-success';
 
                         const now = new Date().toLocaleTimeString();
                         if (telemetryChart.data.labels.length > 20) {
@@ -235,60 +222,63 @@
                             telemetryChart.data.datasets[1].data.shift();
                         }
                         telemetryChart.data.labels.push(now);
-                        telemetryChart.data.datasets[0].data.push(data.heartRate);
-                        telemetryChart.data.datasets[1].data.push(data.stressRating);
+                        telemetryChart.data.datasets[0].data.push(hr);
+                        telemetryChart.data.datasets[1].data.push(stress);
                         telemetryChart.update();
                     }
                 })
-                .catch(err => console.error('Telemetry polling error:', err));
+                .catch(err => {
+                    statusEl.textContent = '⚠️ Reconnecting...';
+                    statusEl.className = 'badge badge-warning';
+                    console.error('Telemetry polling error:', err);
+                });
         }
         setInterval(pollTelemetry, 2000);
         pollTelemetry();
         </script>
     </c:when>
     <c:otherwise>
-        <!-- Launch a new live session if none active -->
-        <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 2.5rem; text-align: center; max-width: 600px; margin: 3rem auto; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-            <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
-            <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a;">No Live Session In Progress</h2>
-            <p style="color: #64748b; margin-top: 0.5rem; margin-bottom: 2rem;">
+        <section class="auth-card auth-card-wide" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 0.75rem;" aria-hidden="true">⚡</div>
+            <h2 style="font-size: 1.4rem; font-weight: 700;">No Live Session In Progress</h2>
+            <p class="page-subtitle" style="margin-bottom: 1.75rem;">
                 Select a patient and a configured protocol template to initiate a remote-guided live session.
             </p>
 
-            <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" style="display: flex; flex-direction: column; gap: 1.25rem; text-align: left;">
+            <form action="${pageContext.request.contextPath}/therapist/live-control" method="post" class="form-stack" style="text-align: left;" data-validate="true">
                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                 <input type="hidden" name="action" value="startNew" />
 
-                <div>
-                    <label for="patientId" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">Patient</label>
-                    <select id="patientId" name="patientId" required style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: white;">
+                <div class="form-group">
+                    <label for="patientId" class="form-label">Patient</label>
+                    <select id="patientId" name="patientId" class="form-control" required>
                         <c:forEach var="p" items="${patients}">
                             <option value="${p.id}">${p.fullName} (${p.username})</option>
                         </c:forEach>
                     </select>
                 </div>
 
-                <div>
-                    <label for="templateId" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">Protocol Template</label>
-                    <select id="templateId" name="templateId" required style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: white;" onchange="syncTemplateDefaults(this)">
+                <div class="form-group">
+                    <label for="templateId" class="form-label">Protocol Template</label>
+                    <select id="templateId" name="templateId" class="form-control" required onchange="syncTemplateDefaults(this)">
                         <c:forEach var="tpl" items="${sessionTemplates}">
                             <option value="${tpl.id}" data-env="${tpl.vrEnvironment.name()}" data-intensity="${tpl.intensityLevel}">${tpl.title} (${tpl.conditionType.displayName})</option>
                         </c:forEach>
                     </select>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div>
-                        <label for="environment" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">Starting Environment</label>
-                        <select id="environment" name="environment" required style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; background: white;">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="environment" class="form-label">Starting Environment</label>
+                        <select id="environment" name="environment" class="form-control" required>
                             <c:forEach var="env" items="${environments}">
                                 <option value="${env.name()}">${env.displayName}</option>
                             </c:forEach>
                         </select>
                     </div>
-                    <div>
-                        <label for="intensity" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">Starting Intensity</label>
-                        <select id="intensity" name="intensity" required style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; background: white;">
+                    <div class="form-group">
+                        <label for="intensity" class="form-label">Starting Intensity</label>
+                        <select id="intensity" name="intensity" class="form-control" required>
                             <option value="1">1 - Minimal</option>
                             <option value="2" selected>2 - Mild</option>
                             <option value="3">3 - Moderate</option>
@@ -298,8 +288,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary"
-                        style="width: 100%; padding: 0.85rem; font-size: 1rem; font-weight: 600; border-radius: 8px; background: #ea580c; color: white; border: none; cursor: pointer;">
+                <button type="submit" class="btn btn-warning btn-block" data-loading-text="Starting live session...">
                     🚀 Launch Live Remote Session
                 </button>
             </form>
@@ -327,7 +316,7 @@
                 }
             });
             </script>
-        </div>
+        </section>
     </c:otherwise>
 </c:choose>
 

@@ -10,6 +10,9 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
+/**
+ * Controller invalidating the user's HTTP session and recording logout audit events.
+ */
 @WebServlet(name = "LogoutServlet", urlPatterns = {"/logout"})
 public class LogoutServlet extends BaseServlet {
 

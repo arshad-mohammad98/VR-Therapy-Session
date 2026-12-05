@@ -12,6 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.OutputStream;
 
+/**
+ * Controller exporting clinical session outcome logs in CSV or plain-text summary
+ * format ({@code /therapist/report}).
+ */
 @WebServlet(name = "ReportServlet", urlPatterns = {"/therapist/report"})
 public class ReportServlet extends BaseServlet {
 

@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link PlanDao} managing multi-week clinical
+ * therapy plans in {@code therapy_plans}.
+ */
 public class PlanDaoImpl extends BaseJdbcDao implements PlanDao {
 
     @Override

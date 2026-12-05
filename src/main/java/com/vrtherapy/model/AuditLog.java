@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 public class AuditLog extends BaseEntity {
 
     private Long userId;
+    private String actorUsername;
     private String action;
     private String details;
     private String ipAddress;
@@ -57,6 +58,18 @@ public class AuditLog extends BaseEntity {
 
     public void setIpAddress(String ipAddress) {
         this.ipAddress = ipAddress;
+    }
+
+    public String getActorUsername() {
+        return (actorUsername != null && !actorUsername.isBlank()) ? actorUsername : "system";
+    }
+
+    public void setActorUsername(String actorUsername) {
+        this.actorUsername = actorUsername;
+    }
+
+    public LocalDateTime getTimestamp() {
+        return createdAt;
     }
 
     @Override

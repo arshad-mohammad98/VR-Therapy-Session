@@ -1,7 +1,5 @@
 package com.vrtherapy.strategy;
 
-import com.vrtherapy.model.LiveSession;
-import com.vrtherapy.model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

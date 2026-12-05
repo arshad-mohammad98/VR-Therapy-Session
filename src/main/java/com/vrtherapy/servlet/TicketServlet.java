@@ -17,6 +17,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controller handling technical support ticket creation, threaded replies,
+ * and administrator status management ({@code /tickets}).
+ */
 @WebServlet(name = "TicketServlet", urlPatterns = {"/tickets"})
 public class TicketServlet extends BaseServlet {
 

@@ -1,6 +1,9 @@
 package com.vrtherapy.strategy;
 
-
+/**
+ * Badge rule strategy awarding the Fear Conqueror milestone badge once a patient
+ * unlocks three graduated exposure hierarchy tiers.
+ */
 public class LevelThreeMasterBadgeStrategy implements BadgeStrategy {
 
     @Override

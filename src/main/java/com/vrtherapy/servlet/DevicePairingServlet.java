@@ -15,6 +15,10 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Controller handling VR headset/browser registration, 6-digit cryptographic pairing
+ * code generation/validation, and latency ping diagnostics ({@code /api/device/ping}).
+ */
 @WebServlet(name = "DevicePairingServlet", urlPatterns = {"/patient/device-pairing", "/api/device/pair", "/api/device/ping"})
 public class DevicePairingServlet extends BaseServlet {
 

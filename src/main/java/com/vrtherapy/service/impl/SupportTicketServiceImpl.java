@@ -17,6 +17,10 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
+/**
+ * Service implementation handling technical support ticket creation, threaded replies,
+ * status transitions, and priority updates.
+ */
 public class SupportTicketServiceImpl implements SupportTicketService {
 
     private static final Logger logger = LoggerFactory.getLogger(SupportTicketServiceImpl.class);

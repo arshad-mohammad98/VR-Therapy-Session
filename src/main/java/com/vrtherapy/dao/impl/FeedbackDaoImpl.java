@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link FeedbackDao} persisting post-session comfort
+ * and simulation-sickness feedback in {@code feedbacks}.
+ */
 public class FeedbackDaoImpl extends BaseJdbcDao implements FeedbackDao {
 
     @Override

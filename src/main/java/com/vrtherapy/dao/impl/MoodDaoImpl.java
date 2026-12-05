@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link MoodDao} managing patient daily mood journal
+ * entries in {@code mood_entries}.
+ */
 public class MoodDaoImpl extends BaseJdbcDao implements MoodDao {
 
     @Override

@@ -12,6 +12,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controller for the Patient Daily Mood & Affect Journal ({@code /patient/mood-journal}).
+ */
 @WebServlet(name = "MoodJournalServlet", urlPatterns = {"/patient/mood-journal"})
 public class MoodJournalServlet extends BaseServlet {
 

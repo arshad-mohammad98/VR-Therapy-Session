@@ -13,6 +13,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Controller rendering longitudinal patient stress-reduction analytics and Chart.js
+ * trend curves for clinicians ({@code /therapist/progress}).
+ */
 @WebServlet(name = "ProgressServlet", urlPatterns = {"/therapist/progress"})
 public class ProgressServlet extends BaseServlet {
 

@@ -16,6 +16,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controller managing asynchronous patient-therapist clinical messaging threads.
+ */
 @WebServlet(name = "MessageServlet", urlPatterns = {"/messages"})
 public class MessageServlet extends BaseServlet {
 

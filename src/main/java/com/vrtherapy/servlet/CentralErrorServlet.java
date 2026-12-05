@@ -7,6 +7,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Central error page dispatcher mapped to HTTP 404/500 responses in {@code web.xml}.
+ */
 @WebServlet(name = "CentralErrorServlet", urlPatterns = {"/error"})
 public class CentralErrorServlet extends BaseServlet {
 

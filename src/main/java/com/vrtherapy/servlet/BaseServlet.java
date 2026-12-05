@@ -2,6 +2,9 @@ package com.vrtherapy.servlet;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
 import com.vrtherapy.filter.AuthFilter;
 import com.vrtherapy.model.User;
 import jakarta.servlet.ServletException;
@@ -14,6 +17,9 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,14 +27,21 @@ import java.util.Map;
  * Base abstract servlet providing common MVC forwarding, JSON serialization (Gson),
  * session retrieval, and CSRF token verification.
  *
- * Demonstrates:
- * - OOP Abstraction and inheritance across Servlet controllers
- * - Clean centralized JSON rendering and error responses
+ * <p>Registers Java {@link LocalDateTime} and {@link LocalDate} Gson adapters so
+ * servlet JSON endpoints serialize domain models safely on Java 17+.</p>
  */
 public abstract class BaseServlet extends HttpServlet {
 
     protected final Logger logger = LoggerFactory.getLogger(getClass());
     protected final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(LocalDateTime.class, (JsonSerializer<LocalDateTime>) (src, typeOfSrc, context) ->
+                    new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
+            .registerTypeAdapter(LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
+                    LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
+            .registerTypeAdapter(LocalDate.class, (JsonSerializer<LocalDate>) (src, typeOfSrc, context) ->
+                    new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE)))
+            .registerTypeAdapter(LocalDate.class, (JsonDeserializer<LocalDate>) (json, typeOfT, context) ->
+                    LocalDate.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE))
             .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")
             .serializeNulls()
             .create();

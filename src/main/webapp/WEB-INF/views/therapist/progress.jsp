@@ -4,79 +4,71 @@
 <c:set var="pageTitle" value="Clinical Progress Analytics" />
 <jsp:include page="../layout/header.jsp" />
 
-<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-start;">
+<div class="page-header">
     <div>
-        <h1 style="font-size: 1.85rem; font-weight: 700; color: #0f172a;">Patient Clinical Analytics Dashboard</h1>
-        <p style="color: #64748b; margin-top: 0.25rem;">
+        <h1 class="page-title">Patient Clinical Analytics Dashboard</h1>
+        <p class="page-subtitle">
             Longitudinal biometrics, pre/post autonomic stress mitigation curves, and formal clinical reports.
         </p>
     </div>
 
     <c:if test="${not empty selectedPatient}">
-        <div style="display: flex; gap: 0.75rem;">
+        <div class="btn-group">
             <a href="${pageContext.request.contextPath}/therapist/report?patientId=${selectedPatient.id}&format=csv"
-               style="padding: 0.5rem 1rem; background: #0284c7; color: white; border-radius: 8px; text-decoration: none; font-size: 0.875rem; font-weight: 600;">
-                📥 Download CSV Log
-            </a>
+               class="btn btn-primary btn-sm">📥 Download CSV Log</a>
             <a href="${pageContext.request.contextPath}/therapist/report?patientId=${selectedPatient.id}&format=txt"
-               style="padding: 0.5rem 1rem; background: #0d9488; color: white; border-radius: 8px; text-decoration: none; font-size: 0.875rem; font-weight: 600;">
-                📄 Download Clinical Summary
-            </a>
+               class="btn btn-secondary btn-sm">📄 Download Clinical Summary</a>
         </div>
     </c:if>
 </div>
 
-<!-- Patient Selector Bar -->
-<div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.25rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
-    <span style="font-size: 0.9rem; font-weight: 600; color: #334155;">Active Patient:</span>
-    <form action="${pageContext.request.contextPath}/therapist/progress" method="get" style="display: flex; gap: 0.5rem; flex: 1;">
-        <select name="patientId" onchange="this.form.submit()"
-                style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; max-width: 320px; background: white;">
+<section class="card" style="padding: 1rem 1.25rem;">
+    <form action="${pageContext.request.contextPath}/therapist/progress" method="get" class="btn-group">
+        <label for="patientSelector" class="form-label" style="margin: 0;">Active Patient:</label>
+        <select id="patientSelector" name="patientId" class="form-control" style="max-width: 340px;" onchange="this.form.submit()">
             <c:forEach var="p" items="${patients}">
                 <option value="${p.id}" ${p.id == selectedPatient.id ? 'selected' : ''}>${p.fullName} (${p.username})</option>
             </c:forEach>
         </select>
     </form>
-</div>
+</section>
 
 <c:choose>
     <c:when test="${not empty progress}">
-        <!-- Statistical Overview Cards -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Completion Rate</div>
-                <div style="font-size: 2.2rem; font-weight: 700; color: #0284c7; margin-top: 0.25rem;">${progress.completionRate}%</div>
-                <div style="font-size: 0.75rem; color: #64748b;">${progress.totalCompleted} / ${progress.totalAssigned} Sessions</div>
+        <div class="stat-grid-5">
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Completion Rate</div>
+                <div class="stat-value">${progress.completionRate}%</div>
+                <div class="stat-subtext">${progress.totalCompleted} / ${progress.totalAssigned} Sessions</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Average Pre-Stress</div>
-                <div style="font-size: 2.2rem; font-weight: 700; color: #ef4444; margin-top: 0.25rem;">${progress.averagePreStress}</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Baseline Distress (/10)</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Average Pre-Stress</div>
+                <div class="stat-value stat-value-danger">${progress.averagePreStress}</div>
+                <div class="stat-subtext">Baseline Distress (/10)</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Average Post-Stress</div>
-                <div style="font-size: 2.2rem; font-weight: 700; color: #10b981; margin-top: 0.25rem;">${progress.averagePostStress}</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Post-Session State (/10)</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Average Post-Stress</div>
+                <div class="stat-value stat-value-green">${progress.averagePostStress}</div>
+                <div class="stat-subtext">Post-Session State (/10)</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Mean Improvement</div>
-                <div style="font-size: 2.2rem; font-weight: 700; color: #6366f1; margin-top: 0.25rem;">${progress.improvementPercentage}%</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Autonomic Mitigation</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Mean Improvement</div>
+                <div class="stat-value stat-value-accent">${progress.improvementPercentage}%</div>
+                <div class="stat-subtext">Autonomic Mitigation</div>
             </div>
-            <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-                <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Clinical Trend</div>
-                <div style="font-size: 1.1rem; font-weight: 700; color: #0d9488; margin-top: 0.75rem;">${progress.overallTrend}</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Algorithmic Classification</div>
+            <div class="stat-card" style="text-align: center;">
+                <div class="stat-label">Clinical Trend</div>
+                <div class="stat-value stat-value-teal" style="font-size: 1.15rem; margin-top: 0.65rem;">${progress.overallTrend}</div>
+                <div class="stat-subtext">Algorithmic Classification</div>
             </div>
         </div>
 
-        <!-- Chart.js Trend Visualizer -->
-        <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            <h2 style="font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem;">Pre vs Post Session Stress Trajectory</h2>
-            <div style="height: 320px; position: relative;">
+        <section class="card">
+            <h2 class="card-title" style="margin-bottom: 1.25rem;">Pre vs Post Session Stress Trajectory</h2>
+            <div class="chart-box chart-box-lg">
                 <canvas id="progressChart"></canvas>
             </div>
-        </div>
+        </section>
 
         <script>
         const ctxP = document.getElementById('progressChart').getContext('2d');
@@ -96,8 +88,8 @@
                                 ${pt}<c:if test="${!st.last}">,</c:if>
                             </c:forEach>
                         ],
-                        backgroundColor: 'rgba(239, 68, 68, 0.6)',
-                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(185, 28, 28, 0.65)',
+                        borderColor: '#b91c1c',
                         borderWidth: 1
                     },
                     {
@@ -107,8 +99,8 @@
                                 ${pt}<c:if test="${!st.last}">,</c:if>
                             </c:forEach>
                         ],
-                        backgroundColor: 'rgba(16, 185, 129, 0.6)',
-                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(4, 120, 87, 0.65)',
+                        borderColor: '#047857',
                         borderWidth: 1
                     }
                 ]
@@ -123,45 +115,40 @@
         });
         </script>
 
-        <!-- Session History Log Table -->
-        <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            <h2 style="font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem;">Completed Session Log</h2>
+        <section class="card">
+            <h2 class="card-title" style="margin-bottom: 1.25rem;">Completed Session Log</h2>
             <c:choose>
                 <c:when test="${not empty progress.results}">
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                    <div class="table-responsive">
+                        <table class="table">
                             <thead>
-                                <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b; font-size: 0.8rem; text-transform: uppercase;">
-                                    <th style="padding: 0.75rem 0.5rem;">Date</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Duration</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Pre-Stress</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Post-Stress</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Delta</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Improvement</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Vitals (Avg/Peak)</th>
-                                    <th style="padding: 0.75rem 0.5rem;">Status</th>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Duration</th>
+                                    <th>Pre-Stress</th>
+                                    <th>Post-Stress</th>
+                                    <th>Delta</th>
+                                    <th>Improvement</th>
+                                    <th>Vitals (Avg/Peak)</th>
+                                    <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <c:forEach var="res" items="${progress.results}">
-                                    <tr style="border-bottom: 1px solid #f1f5f9;">
-                                        <td style="padding: 0.85rem 0.5rem; color: #64748b;">${res.completedAt}</td>
-                                        <td style="padding: 0.85rem 0.5rem; font-weight: 600;">${res.durationSeconds / 60} mins</td>
-                                        <td style="padding: 0.85rem 0.5rem; color: #ef4444; font-weight: 700;">${res.preStressScore} / 10</td>
-                                        <td style="padding: 0.85rem 0.5rem; color: #10b981; font-weight: 700;">${res.postStressScore} / 10</td>
-                                        <td style="padding: 0.85rem 0.5rem; font-weight: 700; color: ${res.stressDelta >= 0 ? '#10b981' : '#ef4444'};">
+                                    <tr>
+                                        <td>${res.completedAt}</td>
+                                        <td><strong>${res.durationSeconds / 60} mins</strong></td>
+                                        <td style="color: var(--danger); font-weight: 700;">${res.preStressScore} / 10</td>
+                                        <td style="color: var(--success); font-weight: 700;">${res.postStressScore} / 10</td>
+                                        <td style="font-weight: 700; color: ${res.stressDelta <= 0 ? 'var(--success)' : 'var(--danger)'};">
                                             -${res.preStressScore - res.postStressScore}
                                         </td>
-                                        <td style="padding: 0.85rem 0.5rem; font-weight: 700; color: #0284c7;">
-                                            ${res.improvementPercentage}%
-                                        </td>
-                                        <td style="padding: 0.85rem 0.5rem; color: #475569;">
-                                            ${res.averageHeartRate} / ${res.peakHeartRate} bpm
-                                        </td>
-                                        <td style="padding: 0.85rem 0.5rem;">
+                                        <td style="font-weight: 700; color: var(--primary);">${res.improvementPercentage}%</td>
+                                        <td>${res.averageHeartRate} / ${res.peakHeartRate} bpm</td>
+                                        <td>
                                             <c:choose>
                                                 <c:when test="${res.emergencyStopped}">
-                                                    <span class="badge" style="background: #fee2e2; color: #991b1b;">ABORTED</span>
+                                                    <span class="badge badge-danger">ABORTED</span>
                                                 </c:when>
                                                 <c:otherwise>
                                                     <span class="badge badge-success">COMPLETED</span>
@@ -175,13 +162,13 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <p style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 2rem 0;">No completed sessions recorded yet for this patient.</p>
+                    <p class="stat-subtext" style="text-align: center; padding: 2rem 0;">No completed sessions recorded yet for this patient.</p>
                 </c:otherwise>
             </c:choose>
-        </div>
+        </section>
     </c:when>
     <c:otherwise>
-        <p style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 2rem 0;">No patient selected.</p>
+        <p class="stat-subtext" style="text-align: center; padding: 2rem 0;">No patient selected.</p>
     </c:otherwise>
 </c:choose>
 

@@ -1,6 +1,9 @@
 package com.vrtherapy.strategy;
 
-
+/**
+ * Badge rule strategy awarding the Zen Recovery Master badge when a patient
+ * achieves at least 50% stress reduction in a single VR session.
+ */
 public class CalmZenMasterBadgeStrategy implements BadgeStrategy {
 
     @Override

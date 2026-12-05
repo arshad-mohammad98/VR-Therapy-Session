@@ -12,6 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Controller for Patient Cognitive Behavioral Therapy (CBT) Thought Restructuring
+ * worksheets ({@code /patient/thought-record}).
+ */
 @WebServlet(name = "ThoughtRecordServlet", urlPatterns = {"/patient/thought-record"})
 public class ThoughtRecordServlet extends BaseServlet {
 

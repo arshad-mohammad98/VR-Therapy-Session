@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entity Relationship Diagram — Virtual Reality Therapy Sessions</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #d8e2ee;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --accent: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem 3rem;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .page {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .header h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.55rem;
+      color: var(--ink);
+    }
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+    }
+    .pill-teal { border-color: #99f6e4; background: #f0fdfa; color: #0f766e; }
+    .pill-blue { border-color: #bae6fd; background: #f0f9ff; color: #0369a1; }
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      overflow-x: auto;
+    }
+    .mermaid {
+      min-width: 1100px;
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .error-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 0.92rem;
+    }
+    .footer-note {
+      margin-top: 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .header, .diagram-card { box-shadow: none; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <h1>Virtual Reality Therapy Sessions &mdash; Entity Relationship Diagram</h1>
+        <p>Complete relational database schema (19 tables) covering Identity, Clinical VR Planning, Live Telemetry, CBT Tools, Messaging &amp; Administration.</p>
+      </div>
+      <div class="legend">
+        <span class="pill pill-teal">19 Tables</span>
+        <span class="pill pill-blue">5 Explicit Indexes</span>
+        <span class="pill">PK = Primary Key &middot; FK = Foreign Key &middot; UK = Unique</span>
+      </div>
+    </header>
+
+    <main class="diagram-card">
+      <pre class="mermaid">
+erDiagram
+    users {
+        BIGINT id PK
+        VARCHAR_50 username UK
+        VARCHAR_255 password
+        VARCHAR_100 full_name
+        VARCHAR_100 email UK
+        VARCHAR_20 role
+        BOOLEAN active
+        VARCHAR_30 phone
+        TEXT clinical_bio_or_notes
+        BIGINT assigned_therapist_id
+        VARCHAR_150 emergency_contact
+        INT baseline_anxiety
+        VARCHAR_100 license_number
+        VARCHAR_100 specialization
+        VARCHAR_100 department
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    therapy_sessions {
+        BIGINT id PK
+        VARCHAR_150 title
+        VARCHAR_50 condition_type
+        VARCHAR_50 vr_environment
+        INT default_duration_minutes
+        INT intensity_level
+        BOOLEAN audio_enabled
+        BOOLEAN guided_breathing_enabled
+        TEXT therapist_notes
+        TEXT config_json
+        BIGINT created_by FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    therapy_plans {
+        BIGINT id PK
+        BIGINT patient_id FK
+        BIGINT therapist_id FK
+        VARCHAR_150 title
+        VARCHAR_50 condition_type
+        INT total_weeks
+        VARCHAR_30 status
+        TEXT goals
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    exposure_levels {
+        BIGINT id PK
+        BIGINT plan_id FK
+        BIGINT session_id FK
+        INT level_order
+        VARCHAR_150 title
+        TEXT description
+        INT distress_rating_threshold
+        BOOLEAN is_unlocked
+        TEXT notes
+        TIMESTAMP created_at
+    }
+
+    session_assignments {
+        BIGINT id PK
+        BIGINT patient_id FK
+        BIGINT session_id FK
+        BIGINT plan_id FK
+        VARCHAR_30 status
+        DATE scheduled_date
+        TIMESTAMP assigned_at
+    }
+
+    live_sessions {
+        BIGINT id PK
+        BIGINT session_id FK
+        BIGINT patient_id FK
+        BIGINT therapist_id FK
+        VARCHAR_30 state
+        VARCHAR_50 current_environment
+        INT current_intensity
+        BOOLEAN breathing_guide_active
+        INT elapsed_seconds
+        INT current_heart_rate
+        INT current_stress_score
+        VARCHAR_255 in_vr_message
+        TIMESTAMP started_at
+        TIMESTAMP ended_at
+        TIMESTAMP created_at
+    }
+
+    session_results {
+        BIGINT id PK
+        BIGINT session_id FK
+        BIGINT patient_id FK
+        INT pre_stress_score
+        INT post_stress_score
+        INT duration_seconds
+        INT average_heart_rate
+        INT peak_heart_rate
+        BOOLEAN emergency_stopped
+        VARCHAR_255 stop_reason
+        TEXT completion_notes
+        TIMESTAMP completed_at
+    }
+
+    feedbacks {
+        BIGINT id PK
+        BIGINT result_id FK
+        BIGINT patient_id FK
+        BIGINT session_id FK
+        INT rating
+        INT comfort_score
+        INT nausea_score
+        TEXT comments
+        TEXT applied_adjustment
+        TIMESTAMP created_at
+    }
+
+    vr_devices {
+        BIGINT id PK
+        VARCHAR_100 device_name
+        VARCHAR_30 device_type
+        VARCHAR_10 pairing_code
+        TIMESTAMP code_expires_at
+        VARCHAR_30 status
+        TIMESTAMP last_heartbeat
+        BIGINT patient_id FK
+        VARCHAR_45 ip_address
+        BOOLEAN is_blocked
+        TIMESTAMP created_at
+    }
+
+    telemetry_samples {
+        BIGINT id PK
+        BIGINT live_session_id FK
+        BIGINT patient_id
+        INT heart_rate
+        INT stress_score
+        INT hrv
+        INT breathing_rate
+        TIMESTAMP recorded_at
+    }
+
+    mood_entries {
+        BIGINT id PK
+        BIGINT patient_id FK
+        INT score
+        VARCHAR_50 primary_emotion
+        TEXT notes
+        TIMESTAMP recorded_at
+    }
+
+    thought_records {
+        BIGINT id PK
+        BIGINT patient_id FK
+        TEXT situation
+        TEXT automatic_thought
+        VARCHAR_100 cognitive_distortion
+        TEXT rational_response
+        INT outcome_belief
+        TIMESTAMP created_at
+    }
+
+    homework {
+        BIGINT id PK
+        BIGINT patient_id FK
+        BIGINT therapist_id FK
+        VARCHAR_150 title
+        TEXT description
+        DATE due_date
+        BOOLEAN completed
+        BOOLEAN reminder_sent
+        TIMESTAMP created_at
+    }
+
+    badges {
+        BIGINT id PK
+        BIGINT patient_id FK
+        VARCHAR_50 badge_type
+        VARCHAR_100 title
+        VARCHAR_255 description
+        VARCHAR_50 icon_name
+        TIMESTAMP awarded_at
+    }
+
+    messages {
+        BIGINT id PK
+        BIGINT sender_id FK
+        BIGINT recipient_id FK
+        TEXT content
+        BOOLEAN is_read
+        TIMESTAMP sent_at
+    }
+
+    support_tickets {
+        BIGINT id PK
+        BIGINT created_by FK
+        VARCHAR_150 title
+        TEXT description
+        VARCHAR_20 priority
+        VARCHAR_20 status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    ticket_replies {
+        BIGINT id PK
+        BIGINT ticket_id FK
+        BIGINT author_id FK
+        TEXT message
+        TIMESTAMP created_at
+    }
+
+    system_settings {
+        BIGINT id PK
+        VARCHAR_100 setting_key UK
+        VARCHAR_255 setting_value
+        VARCHAR_255 description
+        TIMESTAMP updated_at
+    }
+
+    audit_logs {
+        BIGINT id PK
+        BIGINT user_id FK
+        VARCHAR_100 action
+        TEXT details
+        VARCHAR_45 ip_address
+        TIMESTAMP created_at
+    }
+
+    users |o--o{ users : "supervises"
+    users |o--o{ therapy_sessions : "creates"
+    users ||--o{ therapy_plans : "enrolled_patient"
+    users ||--o{ therapy_plans : "manages_therapist"
+    therapy_plans ||--o{ exposure_levels : "contains"
+    therapy_sessions |o--o{ exposure_levels : "preset_for"
+    users ||--o{ session_assignments : "assigned_patient"
+    therapy_sessions ||--o{ session_assignments : "assigned_template"
+    therapy_plans |o--o{ session_assignments : "part_of_plan"
+    therapy_sessions ||--o{ live_sessions : "instantiates"
+    users ||--o{ live_sessions : "patient_attends"
+    users ||--o{ live_sessions : "therapist_leads"
+    therapy_sessions ||--o{ session_results : "outcomes"
+    users ||--o{ session_results : "patient_results"
+    session_results |o--o{ feedbacks : "linked_outcome"
+    users ||--o{ feedbacks : "submitted_by"
+    therapy_sessions ||--o{ feedbacks : "rates_template"
+    users |o--o{ vr_devices : "paired_headset"
+    live_sessions |o--o{ telemetry_samples : "streams"
+    users ||--o{ mood_entries : "logs_mood"
+    users ||--o{ thought_records : "writes_cbt"
+    users ||--o{ homework : "patient_task"
+    users ||--o{ homework : "therapist_assigns"
+    users ||--o{ badges : "earns"
+    users ||--o{ messages : "sends"
+    users ||--o{ messages : "receives"
+    users ||--o{ support_tickets : "opens"
+    support_tickets ||--o{ ticket_replies : "contains"
+    users ||--o{ ticket_replies : "authors"
+    users |o--o{ audit_logs : "audited_actor"
+      </pre>
+      <div id="mermaidError" class="error-banner">
+        Unable to load the Mermaid CDN script. Check your internet connection or view <code>docs/er-diagram.puml</code>.
+      </div>
+    </main>
+
+    <p class="footer-note">
+      Standalone configuration table: <strong>system_settings</strong> (global application settings key-value store). Open at 100% zoom or print to PDF for Review 2 documentation.
+    </p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"
+          onerror="document.getElementById('mermaidError').style.display='block';"></script>
+  <script>
+    if (typeof mermaid !== 'undefined') {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'base',
+        themeVariables: {
+          primaryColor: '#f0fdfa',
+          primaryBorderColor: '#0f766e',
+          primaryTextColor: '#0f172a',
+          lineColor: '#334155',
+          secondaryColor: '#f0f9ff',
+          tertiaryColor: '#ffffff',
+          fontFamily: '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif',
+          fontSize: '14px'
+        },
+        er: {
+          layoutDirection: 'TB',
+          minEntityWidth: 160,
+          minEntityHeight: 75,
+          entityPadding: 14,
+          stroke: '#0f766e',
+          fill: '#f8fafc',
+          useMaxWidth: false
+        }
+      });
+    }
+  </script>
+</body>
+</html>

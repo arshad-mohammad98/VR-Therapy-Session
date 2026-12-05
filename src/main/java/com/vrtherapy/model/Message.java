@@ -46,6 +46,13 @@ public class Message extends BaseEntity {
         return content;
     }
 
+    /**
+     * View-layer alias returning the message body text for JSP EL bindings.
+     */
+    public String getMessageContent() {
+        return content;
+    }
+
     public void setContent(String content) {
         this.content = content;
     }

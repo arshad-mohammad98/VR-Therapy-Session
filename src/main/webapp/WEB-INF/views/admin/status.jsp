@@ -1,99 +1,199 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="pageTitle" value="System Health & JVM Status" />
+<c:set var="pageTitle" value="System Health & Database Connectivity" />
 <jsp:include page="../layout/header.jsp" />
 
-<div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 1.85rem; font-weight: 700; color: #0f172a;">System Health &amp; Runtime Metrics</h1>
-    <p style="color: #64748b; margin-top: 0.25rem;">
-        Real-time JVM telemetry, Filter response time metrics, and security audit log feed.
-    </p>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">System Health &amp; Database Connectivity</h1>
+        <p class="page-subtitle">
+            Live JDBC connection pool diagnostics, JVM runtime telemetry, Filter latency metrics, and security audit logs.
+        </p>
+    </div>
 </div>
 
-<!-- Metrics Overview -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
-    <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Average Filter Latency</div>
-        <div style="font-size: 2.2rem; font-weight: 800; color: #0284c7; margin-top: 0.25rem;">${systemStatus.averageResponseTimeMs} ms</div>
-        <div style="font-size: 0.75rem; color: #64748b;">ResponseTimeFilter calculation</div>
+<!-- Live JDBC Database Connectivity Card -->
+<section class="card" aria-labelledby="db-health-heading">
+    <div class="card-header-row">
+        <div>
+            <h2 id="db-health-heading" class="card-title">Live JDBC Database Health Check</h2>
+            <p class="stat-subtext" style="margin-top: 0.2rem;">
+                Executes <code>SELECT 1</code> via <code>DbHealthCheck</code> and <code>ConnectionManager</code> pool.
+            </p>
+        </div>
+        <div class="btn-group">
+            <span id="dbConnectedBadge" class="badge ${dbHealth.connected ? 'badge-success' : 'badge-danger'}">
+                Database connected: ${dbHealth.connectedLabel}
+            </span>
+            <button type="button" id="btnTestDbHealth" class="btn btn-primary btn-sm" onclick="refreshDbHealth()">
+                🔄 Test Connection Now
+            </button>
+        </div>
     </div>
-    <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Requests Served</div>
-        <div style="font-size: 2.2rem; font-weight: 800; color: #0d9488; margin-top: 0.25rem;">${systemStatus.totalRequestsServed}</div>
-        <div style="font-size: 0.75rem; color: #64748b;">Throughput counter</div>
+
+    <div class="db-health-grid">
+        <div class="db-health-item">
+            <div class="db-health-label">Database Connected</div>
+            <div id="dbConnectedVal" class="db-health-val" style="color: ${dbHealth.connected ? 'var(--success)' : 'var(--danger)'};">
+                ${dbHealth.connectedLabel}
+            </div>
+        </div>
+        <div class="db-health-item">
+            <div class="db-health-label">Pool Size (Max / Total)</div>
+            <div id="dbPoolSizeVal" class="db-health-val">
+                ${dbHealth.totalPoolConnections} / ${dbHealth.maxPoolSize}
+            </div>
+        </div>
+        <div class="db-health-item">
+            <div class="db-health-label">Active / Idle Connections</div>
+            <div id="dbActiveVal" class="db-health-val">
+                ${dbHealth.activeConnections} active &bull; ${dbHealth.availableConnections} idle
+            </div>
+        </div>
+        <div class="db-health-item">
+            <div class="db-health-label">Ping Latency</div>
+            <div id="dbLatencyVal" class="db-health-val">${dbHealth.responseTimeMs} ms</div>
+        </div>
+        <div class="db-health-item">
+            <div class="db-health-label">Engine &amp; Mode</div>
+            <div id="dbEngineVal" class="db-health-val" style="font-size: 0.95rem;">
+                ${not empty dbHealth.databaseProduct ? dbHealth.databaseProduct : dbHealth.poolMode} (${dbHealth.poolMode})
+            </div>
+        </div>
     </div>
-    <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">JVM Heap Memory</div>
-        <div style="font-size: 2.2rem; font-weight: 800; color: #6366f1; margin-top: 0.25rem;">${systemStatus.heapMemoryUsedMb} MB</div>
-        <div style="font-size: 0.75rem; color: #64748b;">of ${systemStatus.heapMemoryMaxMb} MB max (${systemStatus.heapMemoryUsagePercent}%)</div>
+
+    <div id="dbHealthMessage" class="stat-subtext" style="margin-top: 0.85rem;" aria-live="polite">
+        <strong>Status:</strong> ${dbHealth.statusMessage} &bull; Checked at ${dbHealth.checkedAt}
     </div>
-    <div style="background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e2e8f0; text-align: center;">
-        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">CPU Cores</div>
-        <div style="font-size: 2.2rem; font-weight: 800; color: #10b981; margin-top: 0.25rem;">${systemStatus.availableProcessors} Cores</div>
-        <div style="font-size: 0.75rem; color: #64748b;">Runtime available processors</div>
+</section>
+
+<!-- JVM & Filter Metrics Overview -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Average Filter Latency</div>
+        <div class="stat-value">${systemStatus.averageResponseTimeMs} ms</div>
+        <div class="stat-subtext">ResponseTimeFilter calculation</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Requests Served</div>
+        <div class="stat-value stat-value-teal">${systemStatus.totalRequestsServed}</div>
+        <div class="stat-subtext">Throughput counter</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">JVM Heap Memory</div>
+        <div class="stat-value stat-value-accent">${systemStatus.heapMemoryUsedMb} MB</div>
+        <div class="stat-subtext">of ${systemStatus.heapMemoryMaxMb} MB max (${systemStatus.heapMemoryUsagePercent}%)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">CPU Cores</div>
+        <div class="stat-value stat-value-green">${systemStatus.availableProcessors}</div>
+        <div class="stat-subtext">Runtime available processors</div>
+    </div>
 </div>
 
 <!-- Mobile & VR Headset Network Access with QR Code -->
-<div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.75rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center;">
-    <div style="text-align: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1rem;">
+<section class="card qr-card-grid" aria-labelledby="lan-access-heading">
+    <div class="qr-box">
         <c:choose>
             <c:when test="${not empty applicationScope.QR_CODE_URL}">
-                <img src="${applicationScope.QR_CODE_URL}" alt="Scan with Phone / Quest" style="width: 160px; height: 160px; border-radius: 6px; display: block;" />
+                <img src="${applicationScope.QR_CODE_URL}" alt="QR Code for Phone or Meta Quest WebXR Launch" />
             </c:when>
             <c:otherwise>
-                <div style="width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">📱</div>
+                <div style="width: 156px; height: 156px; display: flex; align-items: center; justify-content: center; font-size: 2rem;" aria-hidden="true">📱</div>
             </c:otherwise>
         </c:choose>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; font-weight: 600;">Scan with Phone / Headset</div>
+        <div class="stat-subtext" style="margin-top: 0.5rem; font-weight: 600;">Scan with Phone / Headset</div>
     </div>
     <div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 0;">Connected Device Access (Local Area Network)</h2>
+        <div class="card-header-row" style="margin-bottom: 0.6rem;">
+            <h2 id="lan-access-heading" class="card-title">Connected Device Access (Local Area Network)</h2>
             <span class="badge badge-success">🔒 HTTPS Ready (:8443)</span>
         </div>
-        <p style="color: #64748b; font-size: 0.875rem; line-height: 1.5; margin-bottom: 1rem;">
+        <p class="page-subtitle" style="margin-bottom: 0.9rem;">
             WebXR stereoscopic rendering and phone gyroscope/accelerometer sensors require HTTPS on local networks.
             Share these endpoints with your phone or Meta Quest headset on the same Wi-Fi:
         </p>
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; font-family: monospace; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem;">
-            <div><strong style="color: #0284c7;">Secure WebXR (Port 8443):</strong> <a href="${applicationScope.VR_LAUNCH_URL}" target="_blank" style="color: #0284c7; text-decoration: underline;">${applicationScope.VR_LAUNCH_URL}</a></div>
-            <div><strong style="color: #475569;">Standard HTTP (Port 8080):</strong> <a href="${applicationScope.HTTP_URL}" target="_blank" style="color: #475569;">${applicationScope.HTTP_URL}</a></div>
+        <div class="endpoint-box">
+            <div><strong style="color: var(--primary);">Secure WebXR (Port 8443):</strong> <a href="${applicationScope.VR_LAUNCH_URL}" target="_blank" rel="noopener">${applicationScope.VR_LAUNCH_URL}</a></div>
+            <div><strong>Standard HTTP (Port 8080):</strong> <a href="${applicationScope.HTTP_URL}" target="_blank" rel="noopener">${applicationScope.HTTP_URL}</a></div>
         </div>
-        <div style="font-size: 0.775rem; color: #94a3b8; margin-top: 0.75rem;">
+        <div class="stat-subtext" style="margin-top: 0.75rem;">
             💡 Self-signed certificate notice: On your phone or Quest browser, tap <strong>"Advanced" &rarr; "Proceed"</strong> to accept the local certificate.
         </div>
     </div>
-</div>
+</section>
 
 <!-- Audit Log Feed -->
-<div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem;">Recent Security &amp; Clinical Audit Logs (${fn:length(recentAuditLogs)})</h2>
+<section class="card" aria-labelledby="audit-logs-heading">
+    <div class="card-header-row">
+        <h2 id="audit-logs-heading" class="card-title">Recent Security &amp; Clinical Audit Logs (${fn:length(recentAuditLogs)})</h2>
+    </div>
 
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+    <div class="table-responsive">
+        <table class="table">
             <thead>
-                <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b; font-size: 0.8rem; text-transform: uppercase;">
-                    <th style="padding: 0.5rem;">Timestamp</th>
-                    <th style="padding: 0.5rem;">Actor</th>
-                    <th style="padding: 0.5rem;">Action</th>
-                    <th style="padding: 0.5rem;">Details</th>
-                    <th style="padding: 0.5rem;">Client IP</th>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Client IP</th>
                 </tr>
             </thead>
             <tbody>
                 <c:forEach var="log" items="${recentAuditLogs}">
-                    <tr style="border-bottom: 1px solid #f1f5f9;">
-                        <td style="padding: 0.75rem 0.5rem; color: #64748b; font-family: monospace;">${log.timestamp}</td>
-                        <td style="padding: 0.75rem 0.5rem; font-weight: 600; color: #1e293b;">${log.actorUsername}</td>
-                        <td style="padding: 0.75rem 0.5rem;"><span class="badge badge-info">${log.action}</span></td>
-                        <td style="padding: 0.75rem 0.5rem; color: #475569;">${log.details}</td>
-                        <td style="padding: 0.75rem 0.5rem; color: #64748b; font-family: monospace;">${log.ipAddress}</td>
+                    <tr>
+                        <td style="font-family: monospace; white-space: nowrap;">${log.timestamp}</td>
+                        <td><strong>${log.actorUsername}</strong></td>
+                        <td><span class="badge badge-info">${log.action}</span></td>
+                        <td>${log.details}</td>
+                        <td style="font-family: monospace;">${log.ipAddress}</td>
                     </tr>
                 </c:forEach>
             </tbody>
         </table>
     </div>
-</div>
+</section>
+
+<script>
+function refreshDbHealth() {
+    const btn = document.getElementById('btnTestDbHealth');
+    window.setButtonLoading(btn, true, 'Checking DB...');
+
+    fetch('${pageContext.request.contextPath}/admin/db-health', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+    })
+    .then(data => {
+        const connected = Boolean(data.connected);
+        const label = connected ? 'Yes' : 'No';
+        const badge = document.getElementById('dbConnectedBadge');
+        badge.textContent = 'Database connected: ' + label;
+        badge.className = 'badge ' + (connected ? 'badge-success' : 'badge-danger');
+
+        const valEl = document.getElementById('dbConnectedVal');
+        valEl.textContent = label;
+        valEl.style.color = connected ? 'var(--success)' : 'var(--danger)';
+
+        document.getElementById('dbPoolSizeVal').textContent = data.totalPoolConnections + ' / ' + data.maxPoolSize;
+        document.getElementById('dbActiveVal').textContent = data.activeConnections + ' active \u2022 ' + data.availableConnections + ' idle';
+        document.getElementById('dbLatencyVal').textContent = data.responseTimeMs + ' ms';
+        document.getElementById('dbEngineVal').textContent = (data.databaseProduct || data.poolMode) + ' (' + data.poolMode + ')';
+        document.getElementById('dbHealthMessage').innerHTML =
+            '<strong>Status:</strong> ' + data.statusMessage + ' &bull; Checked at ' + data.checkedAt;
+    })
+    .catch(err => {
+        document.getElementById('dbHealthMessage').innerHTML =
+            '<strong style="color: var(--danger);">Error:</strong> Failed to run live DB health check (' + err.message + ').';
+    })
+    .finally(() => {
+        window.setButtonLoading(btn, false);
+    });
+}
+</script>
 
 <jsp:include page="../layout/footer.jsp" />

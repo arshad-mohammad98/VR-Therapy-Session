@@ -1,278 +1,270 @@
-# Virtual Reality Therapy Sessions: Connected VR Mental Health Platform
+# Virtual Reality Therapy Sessions — Connected VR Mental Health Platform
 
-[![Java 17](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
-[![Jakarta Servlet 6.0](https://img.shields.io/badge/Jakarta%20Servlet-6.0-red.svg)](https://jakarta.ee/specifications/servlet/6.0/)
-[![JSP 3.1 & JSTL 3.0](https://img.shields.io/badge/JSP%20%2F%20JSTL-3.1%20%2F%203.0-blue.svg)](https://jakarta.ee/specifications/pages/3.1/)
-[![Raw JDBC](https://img.shields.io/badge/Database-Raw%20JDBC%20Pool-brightgreen.svg)]()
-[![WebXR](https://img.shields.io/badge/WebXR-A--Frame%201.5.0-blueviolet.svg)](https://aframe.io/)
-[![Tests](https://img.shields.io/badge/JUnit%205-44%20Passed-success.svg)](https://junit.org/junit5/)
-[![Codebase Mix](https://img.shields.io/badge/Java%20Mix-70.6%25-informational.svg)]()
-
-A complete, academic tele-rehabilitation mental health platform built using **pure Java Servlets (Jakarta 6.0)**, **JSP/JSTL**, and **raw JDBC** (no Spring, no Spring Boot, no Hibernate, no JPA, no Lombok). The system demonstrates all core Java curriculum requirements including OOP inheritance & polymorphism, design patterns, custom exception handling, generics, multithreading & synchronization, connection pooling, and web integration.
-
-> [!NOTE]
-> **Medical Prototype Disclaimer:** This platform is an academic prototype and is not a substitute for professional medical care.
+A full-stack Java Web application (**Jakarta Servlets 6.0 / JSP 3.1 / JSTL 3.0 + Raw JDBC + MySQL 8**) for designing, delivering, monitoring, and evaluating **Virtual Reality Exposure Therapy (VRET)** and **Cognitive Behavioral Therapy (CBT)** workflows across **Therapists**, **Patients**, and **Administrators**.
 
 ---
 
-## 📋 Academic Marking Rubric Matrix (33 Marks)
+## 1. Overview & Problem Statement
 
-For comprehensive mapping of rubric requirements to exact source classes, lines of code, and method signatures, see [`docs/rubric-mapping.md`](file:///docs/rubric-mapping.md).
+Anxiety disorders, phobias (e.g., acrophobia, social anxiety, claustrophobia, PTSD triggers), and panic conditions respond strongly to structured exposure therapy, yet traditional clinical sessions face three key limitations:
+- **Real-world exposure is difficult to stage safely and repeatedly** in a standard clinic room.
+- **Clinicians lack real-time physiological feedback** (heart rate, HRV, breathing rate, subjective distress) and dynamic scene control during exposure exercises.
+- **Between-session continuity is fragmented** across paper mood logs, worksheets, and static homework instructions.
 
-| Rubric Criterion | Marks | Key Demonstrations in Codebase |
-| :--- | :---: | :--- |
-| **1. Problem Understanding & Solution Design** | **8 / 8** | Clinical exposure therapy tele-rehabilitation solving in-vivo panic risks; strict MVC architecture; 70.6% Java lines of code; 3 distinct user roles with full clinical workflows. |
-| **2. Core Java Concepts** | **10 / 10** | **OOP:** Abstract `BaseEntity` and `User` with `Patient`, `Therapist`, `Admin` subclasses; `VrEnvironment` polymorphic implementations and Factory.<br>**Patterns:** Strategy (Suggestions, Crisis, Badges), Observer, State Machine, DAO, Singleton.<br>**Exceptions:** Checked and unchecked exceptions (`DatabaseException`, `ValidationException`, `InvalidStateTransitionException`, `DeviceNotFoundException`), try-with-resources.<br>**Generics:** `GenericDao<T, ID>`, `Result<T>`, Java Streams, Comparators, Optionals.<br>**Multithreading:** `HeartbeatMonitor`, `TelemetrySimulator`, `ReminderService` via `ScheduledExecutorService`, `VrConnectionRegistry` and `CommandQueue` using `ConcurrentHashMap`, `BlockingQueue`, and locks. |
-| **3. Database Integration using JDBC** | **8 / 8** | Singleton `ConnectionManager` pool backed by `BlockingQueue`; 18 DAO implementations; 100% `PreparedStatement` (zero SQL concatenation); atomic multi-table transactions (`commit`/`rollback`); batch inserts for telemetry; `schema.sql` and `seed.sql`. |
-| **4. Servlets & Web Integration** | **7 / 7** | Jakarta Servlet 6.0 (`@WebServlet`); Filters (`AuthFilter`, `RoleFilter`, `ResponseTimeFilter`, `CharacterEncodingFilter`, `MaintenanceModeFilter`); Listeners (`AppContextListener`, `AppSessionListener`); AJAX 2s polling endpoints (`/api/telemetry`, `/api/command`); WebXR A-Frame 3D scenes; hardware-free simulator mode (`/simulator`). |
+**Virtual Reality Therapy Sessions** bridges this gap by pairing a Tomcat/Servlet clinical web platform with browser-based **A-Frame 1.5.0 / WebXR VR environments** runnable on a desktop browser, smartphone (Cardboard/mobile VR), or standalone headset (**Meta Quest**), while providing therapists a live control room to adjust exposure intensity, send in-VR grounding prompts, monitor telemetry, and trigger an immediate safety stop.
 
 ---
 
-## 🌟 Features by Role
+## 2. Features by Role
 
-### 1. Therapist Hub
-- **Session Design (`/therapist/session-design`):** Clinical parameters form (title, 6 conditions, 6 environments, duration, intensity 1–5, audio toggle, breathing toggle, notes). Java validates and builds a customized session configuration JSON.
-- **Therapy Plans & Exposure Hierarchy (`/therapist/plan`, `/therapist/hierarchy`):** Multi-week plans with ordered fear hierarchies. Subsequent levels unlock in Java only when patient stress drops below clinician-configured thresholds.
-- **Live Session Control Room (`/therapist/live-control`):** Real-time Chart.js telemetry monitor (heart rate, stress, HRV) updated via 2-second AJAX polling. Dynamic control over intensity, procedural environments, guided breathing orb toggle, floating in-VR HUD text prompts, and emergency abort.
-- **Biometric Progress Analytics (`/therapist/progress`):** Stress deltas, recovery percentages, adherence rates, and downloadable CSV/text exports (`/therapist/report/csv`).
-- **Clinical Rule-Based Suggestions (`/therapist/feedback`):** Rule engine evaluates post-session feedback and recommends adjustments (e.g. stress increased -> decrease intensity; rating < 3 -> reduce duration) with one-click "Apply Adjustment".
-- **Private Notes & Homework (`/therapist/homework`):** CBT homework assignment and patient progress tracking.
+### Therapist (`/therapist/*`)
+- **Therapist Dashboard**: Patient roster overview, recent outcomes, pre/post stress improvement charts, active sessions, and pending homework tracking.
+- **VR Session Designer (`/therapist/session-design`)**: Create and customize reusable VR therapy session templates specifying condition type (`ANXIETY`, `PTSD`, `PHOBIA`, `DEPRESSION`, `STRESS`, `INSOMNIA`), WebXR scene (`CALM_BEACH`, `FOREST_WALK`, `HEIGHTS_EXPOSURE`, `SOCIAL_GATHERING`, `BREATHING_ROOM`, `NIGHT_SKY`), duration, intensity level (1–5), audio, and guided breathing defaults.
+- **Treatment Plans & Exposure Hierarchy (`/therapist/plan`, `/therapist/hierarchy`)**: Build multi-week therapy plans and ordered graded-exposure ladders with SUDS distress unlock thresholds.
+- **Live VR Control Room (`/therapist/live-control`)**: Launch and control patient VR runs in real time—start, pause, resume, adjust intensity, toggle guided breathing cues, switch environments, send in-VR HUD messages, monitor simulated/live biometrics (`/api/telemetry`), and issue an emergency stop.
+- **Progress, Feedback & Homework (`/therapist/progress`, `/therapist/feedback`, `/therapist/homework`)**: Review longitudinal clinical outcomes, adaptive intensity adjustments from patient feedback, and assign CBT homework tasks.
 
-### 2. Patient Telehealth Portal
-- **VR Device Connection (`/patient/device-pairing`):** Registers headsets/browsers, generates 6-digit cryptographic pairing codes (5-minute expiry in Java), latency ping/pong test in ms, and pre-session hardware checks.
-- **WebXR 3D Therapy Scene (`/vr/launch`):** Full 3D immersive A-Frame environments with animated breathing sphere, pre/post stress rating sliders (1–10), and an in-VR "I NEED TO STOP" emergency halt button.
-- **Emergency Grounding Screen (`/patient/emergency-grounding`):** Somatic 5-4-3-2-1 sensory grounding protocol and 24/7 crisis helpline text.
-- **Daily Mood Journal (`/patient/mood-journal`):** Mood rating (1-10), energy rating, trigger tags, and historical trend chart.
-- **CBT Thought Records (`/patient/thought-record`):** Structured cognitive restructuring records (situation, automatic thought, cognitive distortion, rational counter-thought, outcome score).
-- **Gamified Achievements (`/patient/homework`, `/feedback`):** Earned milestone badges awarded by Java rule strategies without duplicates.
+### Patient (`/patient/*`)
+- **Patient Dashboard**: Overview of assigned VR sessions, therapy plan milestones, mood trend summary, unread therapist messages, and Strategy-awarded achievement badges.
+- **VR Device Pairing (`/patient/device-pairing`)**: Register headsets or phones and pair them securely using a 6-digit timed PIN (`/api/device/pair`, `/api/device/ping`).
+- **Immersive VR Session Launcher (`/vr/launch`)**: Launch interactive WebXR / Three.js therapy scenes synced via `/api/commands` polling with live therapist cues, guided breathing overlay, comfort controls, and a one-tap **Emergency Stop & Grounding** flow (`/api/emergency-stop`, `/patient/emergency-grounding`).
+- **Mood Journal & CBT Thought Records (`/patient/mood-journal`, `/patient/thought-record`)**: Track daily mood scores, emotions, automatic anxious thoughts, cognitive distortions, and rational reframes.
+- **Homework, Feedback & Direct Messaging (`/patient/homework`, `/feedback`, `/messages`)**: Complete assigned tasks, submit post-session comfort/cybersickness feedback (triggering adaptive intensity adjustments), and message the assigned therapist.
 
-### 3. System Administrator & Security
-- **User Management (`/admin/users`):** Full account management (create, update, activate/deactivate) across all roles.
-- **VR Device Fleet (`/admin/devices`):** Hardware fleet list, force-disconnect capability, connection logs, and device blocking.
-- **System Health Monitor (`/admin/status`):** Real-time JVM memory stats, active session counter, device connection count, and average HTTP response time tracked by `ResponseTimeFilter`.
-- **System Settings (`/admin/settings`):** Configurable heartbeat timeouts, stress alert ceilings, and maintenance mode toggle.
-- **Technical Support Helpdesk (`/tickets`):** Complete ticketing system with statuses (OPEN, IN_PROGRESS, RESOLVED, CLOSED) and threaded responses.
+### Admin (`/admin/*`)
+- **Admin Dashboard & System Status (`/dashboard`, `/admin/status`)**: Platform KPIs, HTTP request metrics, memory telemetry, security/audit event log, and **live JDBC Connection Pool Health Check** (`/admin/db-health`).
+- **User & Role Management (`/admin/users`)**: Search, create, activate/deactivate, and review Therapist, Patient, and Admin accounts.
+- **VR Device Governance (`/admin/devices`)**: Monitor connected VR headsets/browsers, revoke or block suspicious/lost devices, and view device heartbeats.
+- **System Settings & Support Tickets (`/admin/settings`, `/tickets`)**: Configure runtime telemetry intervals, default VR limits, and respond to/resolve user support tickets.
 
----
-
-## 🚀 Quick Start Guide
-
-### Prerequisites
-- **Java Development Kit (JDK):** Version 17 or higher
-- **Maven:** Wrapper provided (`./mvnw` or `.\mvnw.cmd`)
-
-### Option A: Single-Command Embedded Server (Zero-Setup Recommended)
-The application includes an embedded Tomcat 10.1 runner. Run the complete web application with a single command:
-
-```powershell
-.\mvnw.cmd compile exec:java
-```
-Or on Linux/macOS:
-```bash
-./mvnw compile exec:java
-```
-
-The application will start immediately on:
-👉 **`http://localhost:8080/`**
-
-> **Note on Database:** By default, the system automatically uses the embedded **H2** database engine and auto-executes `schema.sql` and `seed.sql`. No database installation or manual configuration is required!
+### Interactive Simulator (`/simulator`)
+- Built-in **Telemetry & Device Simulator** for demonstrating VR pairing, live heart-rate/stress telemetry injection, and crisis-trigger response without requiring physical biometric wearables.
 
 ---
 
-### Option B: Deploying WAR to External Apache Tomcat 10.1
+## 3. VR Connection & Live Session Summary
 
-1. Build the production WAR package:
-   ```powershell
-   .\mvnw.cmd clean package -DskipTests=false
-   ```
-2. Locate the generated archive: `target/vr-therapy-sessions.war`.
-3. Copy `vr-therapy-sessions.war` into your Tomcat 10.1 `webapps/` directory.
-4. Start Tomcat (`bin/startup.bat` or `bin/startup.sh`).
-5. Open: `http://localhost:8080/vr-therapy-sessions/`.
+1. **Pairing**: The therapist or patient registers a device (`vr_devices`) and generates a time-limited 6-digit pairing PIN, or launches `/vr/launch` directly after logging in.
+2. **VR Scene Rendering**: Interactive WebXR scenes rendered via **A-Frame 1.5.0 (Three.js)** (`src/main/webapp/WEB-INF/views/vr/launch.jsp` and `src/main/webapp/static/vr/environments.js`) run responsively on desktop, mobile orientation viewers, and Meta Quest browsers.
+3. **Real-Time Control Loop**:
+   - The **Therapist Live Control Room** sends live updates via `/api/commands` (scene switch, intensity adjustment `1..5`, breathing guide toggle, in-VR encouragement message, pause/resume/complete, or emergency stop).
+   - The **VR View** polls `/api/commands` for state updates and streams biometric samples (heart rate, stress score, HRV, breathing rate) to `/api/telemetry` via the Observer/Telemetry pipeline.
+4. **Safety First**: An **Emergency Stop** button immediately halts exposure intensity, logs a high-priority clinical alert, preserves the `session_results` record, and guides the patient to the grounding view (`/patient/emergency-grounding`).
 
 ---
 
-### Option C: Using MySQL 8 (Optional)
+## 4. Tech Stack & Requirements
 
-1. Create the database in MySQL:
-   ```sql
-   CREATE DATABASE vr_therapy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-2. Import the schema and seed data:
-   ```bash
-   mysql -u root -p vr_therapy < schema.sql
-   mysql -u root -p vr_therapy < seed.sql
-   ```
-3. Update `src/main/resources/db.properties`:
-   ```properties
-   db.driver=com.mysql.cj.jdbc.Driver
-   db.url=jdbc:mysql://localhost:3306/vr_therapy?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-   db.username=root
-   db.password=your_password
-   ```
-
----
-
-## 🔑 Default Login Credentials
-
-| Role | Username | Password | Purpose |
-| :--- | :--- | :--- | :--- |
-| **System Administrator** | `admin` | `admin123` | User CRUD, fleet management, system health, settings |
-| **Therapist** | `therapist1` | `therapist123` | Session design, live control room, plans, hierarchy, analytics |
-| **Therapist** | `therapist2` | `therapist123` | Secondary clinical account |
-| **Patient** | `patient1` | `patient123` | VR immersion, device pairing, mood journal, CBT, feedback |
-| **Patient** | `patient2` | `patient123` | Secondary patient account |
-
----
-
-## 🥽 How to Demo the VR Live Session
-
-You can demo the connected live session in two ways:
-
-### 1. Hardware-Free Simulator Mode (Recommended for Grading)
-1. Open Browser Tab 1: Log in as `therapist1` and navigate to **Live Control** (`/therapist/live-control`).
-2. Open Browser Tab 2: Navigate to **Simulator** (`/simulator`).
-3. In Tab 2, click **Connect Simulator**. Watch the connection indicator turn green in Tab 1!
-4. In Tab 1 (Therapist), change the intensity slider, switch the environment (e.g. from *Calm Beach* to *Night Sky*), toggle the breathing guide, or type a floating HUD message.
-5. In Tab 2 (Simulator), notice the command received in real-time. Biometrics stream continuously into the Chart.js graph on Tab 1 every 2 seconds.
-6. Test Emergency Stop: Click **Emergency Stop** on either tab; the session immediately terminates and displays grounding instructions.
-
-### 2. Physical Headset & Mobile Phone Mode (WebXR over HTTPS)
-
-WebXR stereoscopic 3D and gyroscope/accelerometer motion sensors **require HTTPS** when accessed over a local network IP:
-
-#### Step 1: Generate the Self-Signed Certificate
-Run the included keystore generator (detects your active LAN IP and creates `vrtherapy.p12` with Subject Alternative Names):
-```cmd
-scripts\generate-cert.bat
-```
-*(On Linux/macOS: `./scripts/generate-cert.sh`)*
-
-#### Step 2: Allow Port 8443 in Windows Firewall
-Run in an Administrative PowerShell terminal:
-```powershell
-New-NetFirewallRule -DisplayName "VR Therapy HTTPS (Port 8443)" -Direction Inbound -LocalPort 8443 -Protocol TCP -Action Allow
-```
-
-#### Step 3: Start the Server & Open on Your Device
-Start the server:
-```powershell
-.\mvnw.cmd compile exec:java
-```
-Connect your phone or Meta Quest headset to the same Wi-Fi, and navigate to:  
-👉 **`https://<your-lan-ip>:8443/`** *(or scan the QR code on the Admin Status page)*.
-
-#### Step 4: Accept the Self-Signed Certificate Warning
-- **Chrome on Android:** Tap **"Advanced"** &rarr; Tap **"Proceed to <ip> (unsafe)"**.
-- **Safari on iOS:** Tap **"Show Details"** &rarr; Tap **"visit this website"** &rarr; Confirm with Passcode/FaceID.
-- **Meta Quest Browser:** Tap **"Advanced"** &rarr; Tap **"Continue to site (unsafe)"**.
-
-Once loaded, navigate to **`https://<your-lan-ip>:8443/vr/launch`** and tap **"Enter Virtual Reality"** for full immersive motion-tracked 3D therapy!
-
----
-
-### 🛠️ Mobile / Quest Troubleshooting Table
-
-| Issue / Error | Root Cause | Solution |
-| :--- | :--- | :--- |
-| **"Access this site over HTTPS to enter VR mode..."** | Accessing via `http://` on LAN. Browsers block WebXR and motion sensors on unencrypted network IPs. | Switch to `https://<ip>:8443/vr/launch`. Ensure `HttpsRedirectFilter` is enabled in `app.properties`. |
-| **"Your connection is not private" (NET::ERR_CERT_AUTHORITY_INVALID)** | Expected for a self-signed local certificate. | Tap **"Advanced"** &rarr; **"Proceed"** (Chrome/Quest) or **"Show Details"** &rarr; **"visit this website"** (iOS). |
-| **Connection Timed Out / Refused on phone** | Windows Firewall blocking port 8443, or devices on different Wi-Fi bands (e.g. Guest Wi-Fi isolation). | Ensure both devices share the same Wi-Fi network and execute the Windows Firewall rule shown above. |
-| **Certificate SAN Mismatch after network switch** | Laptop connected to a new router, changing LAN IP from previous certificate generation. | Re-run `scripts\generate-cert.bat` to regenerate the certificate with the new IP address, then restart the server. |
-| **Motion Sensors Permission Denied on iPhone** | iOS 13+ requires user tap to grant sensor access. | Tap the **"Enter Virtual Reality"** button on screen; iOS will prompt for sensor access automatically. |
-
----
-
-### 🌐 Alternative: Tunneling via Ngrok / LocalTunnel (Zero-Firewall Option)
-If your Wi-Fi router blocks client-to-client LAN traffic (client isolation) or you want to demonstrate remotely over the internet with an official trusted HTTPS certificate:
-1. Install [ngrok](https://ngrok.com/) or localtunnel:
-   ```bash
-   ngrok http 8080
-   # or
-   npx localtunnel --port 8080
-   ```
-2. Copy the resulting public HTTPS URL (e.g. `https://xyz-random.ngrok-free.app`).
-3. Open this HTTPS URL directly on your phone or Meta Quest headset. WebXR and sensors will work immediately with zero certificate warnings!
-
----
-
-## 📊 Codebase Language Breakdown
-
-```
-==========================================================
-   CODEBASE METRICS & LANGUAGE BREAKDOWN (LINES OF CODE)  
-==========================================================
-Java (Main Application):  13,620 lines  (70.6%)
-Java (JUnit 5 Tests):        830 lines
-JSP (Views & UI):          3,205 lines  (16.6%)
-JavaScript (VR & UX):        394 lines  (2.0%)
-CSS (Styling):               474 lines  (2.5%)
-SQL (Schema & Seed):       1,588 lines  (8.2%)
-Maven POM & web.xml:         189 lines
-----------------------------------------------------------
-Total Production Source:  19,281 lines
-Java Percentage:           70.6%
-==========================================================
-```
-
----
-
-## 📂 Project Directory Structure
-
-```
-Java Project/
-├── docs/
-│   ├── rubric-mapping.md              # One-page rubric cross-reference
-│   ├── project-report.md              # Academic assignment report
-│   ├── use-case-diagram.puml          # PlantUML Use-Case diagram
-│   ├── class-diagram.puml             # PlantUML Class diagram
-│   ├── er-diagram.puml                # PlantUML ER diagram
-│   └── sequence-diagram-live-session.puml # PlantUML Sequence diagram
-├── src/
-│   ├── main/
-│   │   ├── java/com/vrtherapy/
-│   │   │   ├── MainServer.java        # Embedded Tomcat 10.1 runner
-│   │   │   ├── dao/                   # 18 DAO interfaces + ConnectionManager
-│   │   │   │   └── impl/              # 18 Raw JDBC implementations
-│   │   │   ├── dto/                   # Data transfer objects & Result<T>
-│   │   │   ├── exception/             # Checked & unchecked clinical exceptions
-│   │   │   ├── factory/               # VrEnvironmentFactory
-│   │   │   ├── filter/                # Auth, Role, ResponseTime, Encoding, Maintenance
-│   │   │   ├── listener/              # AppContextListener, AppSessionListener
-│   │   │   ├── model/                 # OOP entities (BaseEntity, User, Patient, etc.)
-│   │   │   ├── observer/              # CrisisSubject & CrisisObserver
-│   │   │   ├── service/               # Clinical service interfaces
-│   │   │   │   └── impl/              # Clinical service implementations
-│   │   │   ├── servlet/               # 24 Jakarta Servlets (@WebServlet)
-│   │   │   ├── strategy/              # Suggestion, Crisis, & Badge strategies
-│   │   │   ├── thread/                # HeartbeatMonitor, TelemetrySimulator, etc.
-│   │   │   ├── util/                  # ValidationUtil, JsonUtil, ReportGenerator
-│   │   │   └── vrenvironment/         # 6 Polymorphic WebXR procedural environments
-│   │   ├── resources/
-│   │   │   ├── db.properties          # Database credentials & pool limits
-│   │   │   ├── schema.sql             # 18 DDL tables
-│   │   │   └── seed.sql               # Seed dataset
-│   │   └── webapp/
-│   │       ├── WEB-INF/
-│   │       │   ├── web.xml            # Deployment descriptor
-│   │       │   └── views/             # JSP views (auth, therapist, patient, admin, error)
-│   │       ├── static/                # CSS styling, JS scripts, VR assets
-│   │       └── index.jsp              # Root entrypoint
-│   └── test/
-│       └── java/com/vrtherapy/        # 44 JUnit 5 tests
-├── schema.sql                         # Root MySQL DDL schema
-├── seed.sql                           # Root seed data script
-├── pom.xml                            # Maven project definition
-└── README.md                          # Project documentation
-```
-
----
-
-## 📸 Interface Screenshots
-
-| Screen | Description |
+| Layer | Technology |
 | :--- | :--- |
-| **Therapist Live Control Room** | Real-time biometrics chart, patient connection badge, intensity slider, environment switch buttons, in-VR floating prompt input, and emergency halt button. |
-| **WebXR Immersion Viewport** | 3D A-Frame calming beach scene with ocean skybox, ground mesh, animated 4-4-4 breathing orb, and in-VR panic stop button. |
-| **Patient Device Pairing** | 6-digit cryptographic pairing code generator with countdown timer, connection status badge, and network latency ping test. |
-| **System Health & Admin Dashboard** | Server uptime, JVM heap memory utilization, active thread pool count, connected hardware count, and average HTTP response time filter gauge. |
+| **Language & Runtime** | Java 17 (LTS) |
+| **Web Layer** | Jakarta Servlet 6.0, JSP 3.1, JSTL 3.0 |
+| **Server / Packaging** | Apache Tomcat 10.1 (external WAR deploy or embedded `tomcat-embed-core` `10.1.20`) |
+| **Build Tool** | Apache Maven 3.9+ (wrapper `mvnw` / `mvnw.cmd` included) |
+| **Database** | MySQL 8.x (primary default) with H2 2.2+ MySQL-mode optional embedded fallback |
+| **Persistence** | Pure JDBC (`ConnectionManager` pool + `PreparedStatement` + `try-with-resources`) |
+| **Security** | jBCrypt (`0.4`) password hashing, HTTPS redirect filter (`HttpsRedirectFilter`), role-based session guards |
+| **Frontend & 3D VR** | Vanilla HTML5/CSS3 (CSS custom properties, responsive grid), ES6 JS, A-Frame 1.5.0 (WebXR / Three.js) |
+| **JSON & Logging** | Gson `2.10.1`, SLF4J `2.0.12` |
+| **Testing** | JUnit 5 (`5.10.2`) & Mockito (`5.11.0`) |
+
+---
+
+## 5. Step-by-Step Setup
+
+### Option A: Default Setup with MySQL 8 & MySQL Workbench / CLI
+
+1. **Create the `vrtherapy_db` schema and tables using `schema.sql`** (includes `CREATE DATABASE IF NOT EXISTS vrtherapy_db` and `USE vrtherapy_db;`):
+   - **In MySQL Workbench**: Open `schema.sql` (`File` -> `Open SQL Script...`), select the entire script (`Ctrl+A`), and click **Execute** (lightning bolt icon). Refresh the **Schemas** pane to confirm `vrtherapy_db` and all 19 tables are created.
+   - **Via MySQL CLI**:
+     ```bash
+     mysql -u your_username -p < schema.sql
+     ```
+2. **Load sample seed data using `seed.sql`** (includes `USE vrtherapy_db;`):
+   - **In MySQL Workbench**: Open `seed.sql` (`File` -> `Open SQL Script...`), press `Ctrl+Shift+Enter` (Execute All), and verify sample users/sessions appear under `vrtherapy_db`.
+   - **Via MySQL CLI**:
+     ```bash
+     mysql -u your_username -p < seed.sql
+     ```
+3. **Configure `db.properties`** (edit both root `db.properties` and `src/main/resources/db.properties` before building the WAR; `db.mode=mysql` is already set as the default):
+   ```properties
+   db.mode=mysql
+   db.mysql.url=jdbc:mysql://localhost:3306/vrtherapy_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+   db.mysql.user=your_username
+   db.mysql.password=your_password
+   pool.initialSize=5
+   pool.maxSize=20
+   pool.connectionTimeoutMs=5000
+   ```
+   > **Optional Embedded H2 Fallback:** If MySQL 8 is not available on a demo machine, set `db.mode=embedded` in `db.properties` (or pass `-Dvr.db.mode=embedded` / `VR_DB_MODE=embedded`) to use the optional zero-setup H2 database (`./data/vrtherapy_jdbc_db`) which auto-runs `schema.sql` and `seed.sql` at startup. Note that `mvn test` uses this H2 fallback automatically via Surefire so unit tests pass without requiring a local MySQL instance.
+4. **Build the WAR package**:
+   ```bash
+   mvn clean package
+   # Or using the Maven wrapper on Windows:
+   .\mvnw.cmd clean package
+   ```
+   This produces `target/vr-therapy-sessions.war`.
+5. **Deploy on Apache Tomcat 10.1**:
+   - Copy `target/vr-therapy-sessions.war` into `<TOMCAT_HOME>/webapps/` (or rename it `ROOT.war` if deploying at `/`).
+   - Start Tomcat (`bin/startup.bat` or `bin/startup.sh`).
+6. **Open the application**:
+   - External WAR deploy: `http://localhost:8080/vr-therapy-sessions/login`
+   - Embedded Tomcat (`mvn exec:java` / `.\mvnw.cmd exec:java`): `http://localhost:8080/login`
+
+---
+
+## 6. Enabling HTTPS on Port 8443 (Phone & Meta Quest VR)
+
+Mobile WebXR, **DeviceOrientation**, and **Meta Quest** VR sessions require a secure origin (`HTTPS`) when accessed over a local Wi-Fi LAN IP.
+
+1. **Generate a local self-signed PKCS12 keystore** with your machine's LAN IP Subject Alternative Name (SAN):
+   - Windows:
+     ```bat
+     scripts\generate-cert.bat
+     ```
+   - macOS / Linux:
+     ```bash
+     ./scripts/generate-cert.sh
+     ```
+   - This creates `vrtherapy.p12` (ignored by Git via `*.p12`). For embedded Tomcat (`MainServer`), `app.properties` reads `server.https.port=8443` and `server.keystore.file=vrtherapy.p12`; provide the keystore password via `-Dvr.keystore.password=...` or `VR_KEYSTORE_PASSWORD=...`.
+2. **External Tomcat 10.1 (`conf/server.xml`)**:
+   ```xml
+   <Connector port="8443" protocol="org.apache.coyote.http11.Http11NioProtocol"
+              maxThreads="150" SSLEnabled="true">
+       <SSLHostConfig>
+           <Certificate certificateKeystoreFile="conf/vrtherapy.p12"
+                        certificateKeystorePassword="your_keystore_password"
+                        certificateKeystoreType="PKCS12" />
+       </SSLHostConfig>
+   </Connector>
+   ```
+3. **Allow Windows Firewall inbound traffic** on ports `8080` and `8443` for Private Wi-Fi, then open `https://<YOUR-PC-LAN-IP>:8443/login` on your smartphone or Meta Quest browser and proceed past the self-signed certificate warning. (See [`docs/https-setup.md`](docs/https-setup.md) for full details.)
+
+---
+
+## 7. Default Login Accounts (`seed.sql`)
+
+All seeded accounts use verified BCrypt password hashes (`$2a$10$...`):
+
+| Role | Username(s) | Password | Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin123` | User/device management, system settings, DB health check, audit logs, support tickets |
+| **Therapist** | `therapist1`, `therapist2` | `therapist123` | Session designer, treatment plans, exposure hierarchy, live control room, progress & homework |
+| **Patient** | `patient1`, `patient2`, `patient3`, `patient4`, `patient5` | `patient123` | Device pairing, WebXR session launcher, mood journal, CBT thought records, homework, feedback |
+
+---
+
+## 8. Project Folder Structure
+
+```text
+Java Project/
+├── db.properties                         # Active JDBC database & pool configuration (placeholders committed)
+├── db.properties.example                 # Template configuration for MySQL 8 and embedded H2 modes
+├── LICENSE                               # MIT Open Source License
+├── pom.xml                               # Maven build descriptor (Java 17, Servlet 6, JUnit 5, WAR)
+├── schema.sql                            # MySQL 8 / H2 DDL for all 19 tables and 5 indexes
+├── seed.sql                              # Initial admin, therapist, patient, session, and demo data
+├── docs/                                 # Architecture, UML, ER diagrams, schema cards, and Review 2 docs
+│   └── screenshots/                      # Screenshot assets directory and capture checklist
+├── scripts/                              # Self-signed PKCS12 HTTPS certificate generators (.bat / .sh)
+└── src/
+    ├── main/
+    │   ├── java/com/vrtherapy/
+    │   │   ├── MainServer.java           # Embedded Tomcat 10.1 bootstrap entry point (HTTP 8080 + HTTPS 8443)
+    │   │   ├── dao/                      # Pure JDBC Data Access Object interfaces for domain persistence
+    │   │   ├── dao/impl/                 # MySQL/H2 PreparedStatement JDBC implementations using ConnectionManager
+    │   │   ├── dto/                      # Data Transfer Objects for API payloads, telemetry metrics, and dashboard summaries
+    │   │   ├── exception/                # Custom domain and JDBC runtime exceptions (DatabaseException, ValidationException, etc.)
+    │   │   ├── factory/                  # Factory Method classes instantiating WebXR environment descriptors (VrEnvironmentFactory)
+    │   │   ├── filter/                   # Servlet filters for RBAC authentication guards, HTTPS redirect, and request timing
+    │   │   ├── listener/                 # ServletContext and HttpSession lifecycle listeners bootstrapping DB & background workers
+    │   │   ├── model/                    # Domain POJO entities mirroring the 19 relational database tables
+    │   │   ├── observer/                 # Observer pattern components reacting to live biometric crisis/stress spikes
+    │   │   ├── service/                  # Business service interfaces decoupling servlets from persistence rules
+    │   │   ├── service/impl/             # Transactional business logic, BCrypt validation, adaptive adjustments, and telemetry services
+    │   │   ├── servlet/                  # Jakarta Servlet controllers handling page routing, form POSTs, and REST/AJAX endpoints
+    │   │   ├── strategy/                 # Strategy pattern calculators for badge awards and post-feedback intensity adaptation
+    │   │   ├── thread/                   # Daemon background workers monitoring device heartbeats, reminders, and stale sessions
+    │   │   ├── util/                     # ConnectionManager JDBC pool, DbHealthCheck, password/validation/CSV utilities
+    │   │   └── vrenvironment/            # Concrete VR scene descriptor abstractions (CalmBeach, ForestSanctuary, GlassElevator, etc.)
+    │   ├── resources/
+    │   │   ├── app.properties            # Server HTTP/HTTPS ports, keystore path, and redirect toggles
+    │   │   ├── db.properties             # Classpath database configuration mirror
+    │   │   ├── schema.sql                # Classpath DDL schema for automatic bootstrap
+    │   │   └── seed.sql                  # Classpath seed data for automatic demo initialization
+    │   └── webapp/
+    │       ├── WEB-INF/web.xml           # Deployment descriptor, listeners, filters, and error mappings
+    │       ├── WEB-INF/views/            # Responsive JSP templates organized by role (admin, therapist, patient, vr, shared, layout)
+    │       └── static/                   # Shared theme stylesheet (style.css), client helpers (app.js), and Three.js WebXR scenes
+    └── test/java/com/vrtherapy/          # JUnit 5 & Mockito test suites (models, services, strategies, filters, JDBC health check)
+```
+
+---
+
+## 9. Database Design Summary (19 Tables)
+
+Full column definitions, foreign keys, indexes, and ER diagrams are documented in:
+- [`docs/database-design.md`](docs/database-design.md)
+- [`docs/er-diagram.html`](docs/er-diagram.html) *(open in browser to view interactive Mermaid ER diagram)*
+- [`docs/database-tables.html`](docs/database-tables.html) *(styled table schema cards)*
+- [`docs/er-diagram.puml`](docs/er-diagram.puml)
+
+| # | Table | Purpose |
+| :--- | :--- | :--- |
+| 1 | `users` | Accounts (Admin, Therapist, Patient), BCrypt credentials, and clinical profile fields |
+| 2 | `therapy_sessions` | Reusable VR exposure session templates, environments, durations, and defaults |
+| 3 | `therapy_plans` | Multi-week structured treatment plans connecting patients and therapists |
+| 4 | `exposure_levels` | Graded fear-hierarchy ladder tiers tied to therapy plans and optional VR presets |
+| 5 | `session_assignments` | Patient-to-template schedule assignments linking plans, dates, and statuses |
+| 6 | `live_sessions` | Real-time VR session execution state, active scene, intensity, and HUD messages |
+| 7 | `session_results` | Completed session clinical outcomes (pre/post stress delta, HR metrics, stop flags) |
+| 8 | `feedbacks` | Patient comfort, cybersickness ratings, comments, and adaptive intensity outcomes |
+| 9 | `vr_devices` | Registered VR headsets/browsers, timed 6-digit pairing PINs, and block states |
+| 10 | `telemetry_samples` | Time-series biometric streams (heart rate, stress score, HRV, breathing rate) |
+| 11 | `mood_entries` | Patient daily mood scores, emotion tags, and journal reflections |
+| 12 | `thought_records` | CBT worksheets recording anxious thoughts, cognitive distortions, and reframes |
+| 13 | `homework` | Between-session therapeutic tasks assigned by therapists with due dates and reminders |
+| 14 | `badges` | Gamified milestone achievements awarded automatically by badge strategies |
+| 15 | `messages` | Asynchronous therapist-patient direct messages with unread tracking |
+| 16 | `support_tickets` | User-submitted technical or clinical support requests managed by admins |
+| 17 | `ticket_replies` | Threaded discussion replies on support tickets |
+| 18 | `system_settings` | Global administrative configuration key-value pairs |
+| 19 | `audit_logs` | Traceable log of login, pairing, administrative, and safety events |
+
+---
+
+## 10. Screenshots (`/docs/screenshots/`)
+
+Capture screenshots using the checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md) and place them in `docs/screenshots/`. Once added, they render below *(currently linked as placeholders pending screenshot capture)*:
+
+| Screen | Screenshot Preview Link |
+| :--- | :--- |
+| Login Page | ![Login Screen](docs/screenshots/01-login.png) |
+| Therapist Dashboard | ![Therapist Dashboard](docs/screenshots/02-therapist-dashboard.png) |
+| VR Session Designer | ![Session Design](docs/screenshots/03-session-design.png) |
+| Live VR Control Room | ![Live Control Room](docs/screenshots/04-live-control-room.png) |
+| Device Pairing | ![Device Pairing](docs/screenshots/05-device-pairing.png) |
+| Immersive VR Session | ![VR Session](docs/screenshots/06-vr-session.png) |
+| Patient Dashboard | ![Patient Dashboard](docs/screenshots/07-patient-dashboard.png) |
+| Admin Status & JDBC Health | ![Admin Status](docs/screenshots/08-admin-status.png) |
+| Database ER Diagram | ![ER Diagram](docs/screenshots/09-er-diagram.png) |
+
+---
+
+## 11. Team Members
+
+| Name | Admission Number | Primary Contributions |
+| :--- | :--- | :--- |
+| Mohammad Arshad | `[Admission Number]` | Architecture, JDBC Layer, Servlets, VR Control Room & Review 2 Integration |
+| Aadarsh Narayan Mishra | `[Admission Number]` | `[Module / Role]` |
+| Meenakshi Kapkoti | `[Admission Number]` | `[Module / Role]` |
+
+*(Update placeholder names and admission numbers before final academic submission.)*
+
+---
+
+## 12. Academic Disclaimer
+
+> **Disclaimer:** This software is an **academic prototype** built for educational and demonstration purposes (Java Web / Servlet / JSP / JDBC Review 2). Simulated biometric values and virtual reality exposure templates are **not** certified medical devices and must not be used for real-world clinical diagnosis, emergency intervention, or unsupervised psychological treatment.
+
+Licensed under the [MIT License](LICENSE).

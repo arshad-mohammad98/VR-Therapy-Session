@@ -11,6 +11,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Service implementation managing database-backed platform thresholds,
+ * maintenance mode flags, and global VR safety configuration settings.
+ */
 public class SystemSettingServiceImpl implements SystemSettingService {
 
     private static final Logger logger = LoggerFactory.getLogger(SystemSettingServiceImpl.class);

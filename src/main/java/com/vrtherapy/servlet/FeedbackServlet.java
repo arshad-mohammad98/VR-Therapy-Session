@@ -22,7 +22,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@WebServlet(name = "FeedbackServlet", urlPatterns = {"/feedback", "/therapist/feedback"})
+/**
+ * Controller handling post-session patient comfort feedback submissions and
+ * therapist clinical rule-based adjustment application.
+ */
+@WebServlet(name = "FeedbackServlet", urlPatterns = {"/feedback", "/patient/feedback", "/therapist/feedback"})
 public class FeedbackServlet extends BaseServlet {
 
     private final FeedbackService feedbackService = new FeedbackServiceImpl();

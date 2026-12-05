@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link SessionResultDao} recording post-session clinical
+ * stress deltas and cardiac telemetry summaries in {@code session_results}.
+ */
 public class SessionResultDaoImpl extends BaseJdbcDao implements SessionResultDao {
 
     @Override

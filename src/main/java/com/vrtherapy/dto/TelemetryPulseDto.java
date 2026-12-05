@@ -1,5 +1,8 @@
 package com.vrtherapy.dto;
 
+/**
+ * Data transfer object capturing incoming biometric telemetry (heart rate &amp; stress rating).
+ */
 public class TelemetryPulseDto {
 
     private Long sessionId;

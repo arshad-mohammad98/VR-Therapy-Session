@@ -5,7 +5,6 @@ import com.vrtherapy.dao.SessionDao;
 import com.vrtherapy.dao.impl.SessionDaoImpl;
 import com.vrtherapy.dto.TherapySessionDto;
 import com.vrtherapy.exception.ResourceNotFoundException;
-import com.vrtherapy.exception.ValidationException;
 import com.vrtherapy.factory.VrEnvironmentFactory;
 import com.vrtherapy.model.ConditionType;
 import com.vrtherapy.model.EnvironmentType;

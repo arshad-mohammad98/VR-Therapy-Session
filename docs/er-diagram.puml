@@ -1,130 +1,295 @@
-@startuml
+@startuml Virtual_Reality_Therapy_Sessions_ER
+!theme plain
+hide circle
 skinparam linetype ortho
-
-entity "USERS" as users {
-    * id : BIGINT <<PK, generated>>
-    --
-    * username : VARCHAR(50) <<UK>>
-    * password : VARCHAR(255)
-    * full_name : VARCHAR(100)
-    * email : VARCHAR(100) <<UK>>
-    * role : VARCHAR(20)
-    * active : BOOLEAN
-    phone : VARCHAR(20)
-    clinical_bio_or_notes : VARCHAR(500)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #0F766E
+  HeaderBackgroundColor #0F766E
+  FontColor #0F172A
+  FontName Arial
 }
 
-entity "THERAPY_SESSIONS" as sessions {
-    * id : BIGINT <<PK, generated>>
-    --
-    * therapist_id : BIGINT <<FK>>
-    * title : VARCHAR(120)
-    * condition_type : VARCHAR(30)
-    * environment_type : VARCHAR(30)
-    * duration_minutes : INT
-    * intensity_level : INT
-    * background_audio_enabled : BOOLEAN
-    * guided_breathing_enabled : BOOLEAN
-    clinical_notes : VARCHAR(2000)
-    configuration_json : TEXT
-    * active : BOOLEAN
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+title Virtual Reality Therapy Sessions - Entity Relationship Diagram (19 Tables)
+
+entity "users" as users {
+  * **id** : BIGINT <<PK>>
+  --
+  * username : VARCHAR(50) <<UK>>
+  * password : VARCHAR(255)
+  * full_name : VARCHAR(100)
+  * email : VARCHAR(100) <<UK>>
+  * role : VARCHAR(20)
+  * active : BOOLEAN
+  phone : VARCHAR(30)
+  clinical_bio_or_notes : TEXT
+  assigned_therapist_id : BIGINT
+  emergency_contact : VARCHAR(150)
+  baseline_anxiety : INT
+  license_number : VARCHAR(100)
+  specialization : VARCHAR(100)
+  department : VARCHAR(100)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
-entity "SESSION_ASSIGNMENTS" as assignments {
-    * id : BIGINT <<PK, generated>>
-    --
-    * session_id : BIGINT <<FK>>
-    * patient_id : BIGINT <<FK>>
-    * scheduled_time : TIMESTAMP
-    * status : VARCHAR(20)
-    therapist_instructions : VARCHAR(500)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "therapy_sessions" as therapy_sessions {
+  * **id** : BIGINT <<PK>>
+  --
+  * title : VARCHAR(150)
+  * condition_type : VARCHAR(50)
+  * vr_environment : VARCHAR(50)
+  * default_duration_minutes : INT
+  * intensity_level : INT
+  * audio_enabled : BOOLEAN
+  * guided_breathing_enabled : BOOLEAN
+  therapist_notes : TEXT
+  config_json : TEXT
+  created_by : BIGINT <<FK>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
-entity "SESSION_RESULTS" as results {
-    * id : BIGINT <<PK, generated>>
-    --
-    * assignment_id : BIGINT <<FK, UK>>
-    * duration_minutes_completed : INT
-    * pre_stress_rating : INT
-    * post_stress_rating : INT
-    * average_heart_rate : INT
-    * peak_heart_rate : INT
-    * completed_at : TIMESTAMP
-    clinical_notes : VARCHAR(1000)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "therapy_plans" as therapy_plans {
+  * **id** : BIGINT <<PK>>
+  --
+  * patient_id : BIGINT <<FK>>
+  * therapist_id : BIGINT <<FK>>
+  * title : VARCHAR(150)
+  * condition_type : VARCHAR(50)
+  * total_weeks : INT
+  * status : VARCHAR(30)
+  goals : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
-entity "FEEDBACKS" as feedbacks {
-    * id : BIGINT <<PK, generated>>
-    --
-    * assignment_id : BIGINT <<FK, UK>>
-    * rating : INT
-    * comfort_level : INT
-    comments : VARCHAR(1500)
-    * therapist_reviewed : BOOLEAN
-    therapist_notes : VARCHAR(1000)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "exposure_levels" as exposure_levels {
+  * **id** : BIGINT <<PK>>
+  --
+  * plan_id : BIGINT <<FK>>
+  session_id : BIGINT <<FK>>
+  * level_order : INT
+  * title : VARCHAR(150)
+  description : TEXT
+  * distress_rating_threshold : INT
+  * is_unlocked : BOOLEAN
+  notes : TEXT
+  created_at : TIMESTAMP
 }
 
-entity "SUPPORT_TICKETS" as tickets {
-    * id : BIGINT <<PK, generated>>
-    --
-    * created_by_id : BIGINT <<FK>>
-    * subject : VARCHAR(150)
-    * description : VARCHAR(2000)
-    * priority : VARCHAR(20)
-    * status : VARCHAR(20)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "session_assignments" as session_assignments {
+  * **id** : BIGINT <<PK>>
+  --
+  * patient_id : BIGINT <<FK>>
+  * session_id : BIGINT <<FK>>
+  plan_id : BIGINT <<FK>>
+  * status : VARCHAR(30)
+  scheduled_date : DATE
+  assigned_at : TIMESTAMP
 }
 
-entity "TICKET_REPLIES" as replies {
-    * id : BIGINT <<PK, generated>>
-    --
-    * ticket_id : BIGINT <<FK>>
-    * author_id : BIGINT <<FK>>
-    * message : VARCHAR(2000)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "live_sessions" as live_sessions {
+  * **id** : BIGINT <<PK>>
+  --
+  * session_id : BIGINT <<FK>>
+  * patient_id : BIGINT <<FK>>
+  * therapist_id : BIGINT <<FK>>
+  * state : VARCHAR(30)
+  * current_environment : VARCHAR(50)
+  * current_intensity : INT
+  * breathing_guide_active : BOOLEAN
+  * elapsed_seconds : INT
+  current_heart_rate : INT
+  current_stress_score : INT
+  in_vr_message : VARCHAR(255)
+  started_at : TIMESTAMP
+  ended_at : TIMESTAMP
+  created_at : TIMESTAMP
 }
 
-entity "SYSTEM_SETTINGS" as settings {
-    * id : BIGINT <<PK, generated>>
-    --
-    * setting_key : VARCHAR(100) <<UK>>
-    * setting_value : VARCHAR(500)
-    description : VARCHAR(255)
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "session_results" as session_results {
+  * **id** : BIGINT <<PK>>
+  --
+  * session_id : BIGINT <<FK>>
+  * patient_id : BIGINT <<FK>>
+  * pre_stress_score : INT
+  * post_stress_score : INT
+  * duration_seconds : INT
+  average_heart_rate : INT
+  peak_heart_rate : INT
+  * emergency_stopped : BOOLEAN
+  stop_reason : VARCHAR(255)
+  completion_notes : TEXT
+  completed_at : TIMESTAMP
 }
 
-entity "AUDIT_LOGS" as audit_logs {
-    * id : BIGINT <<PK, generated>>
-    --
-    * username : VARCHAR(50)
-    * action : VARCHAR(100)
-    details : VARCHAR(2000)
-    ip_address : VARCHAR(50)
-    * timestamp : TIMESTAMP
-    created_at : TIMESTAMP
-    updated_at : TIMESTAMP
+entity "feedbacks" as feedbacks {
+  * **id** : BIGINT <<PK>>
+  --
+  result_id : BIGINT <<FK>>
+  * patient_id : BIGINT <<FK>>
+  * session_id : BIGINT <<FK>>
+  * rating : INT
+  * comfort_score : INT
+  * nausea_score : INT
+  comments : TEXT
+  applied_adjustment : TEXT
+  created_at : TIMESTAMP
 }
 
-users ||--o{ sessions : "designs"
-sessions ||--o{ assignments : "scheduled as"
-users ||--o{ assignments : "assigned to"
-assignments ||--o| results : "produces"
-assignments ||--o| feedbacks : "evaluated by"
-users ||--o{ tickets : "raises"
-tickets ||--o{ replies : "contains"
-users ||--o{ replies : "authors"
+entity "vr_devices" as vr_devices {
+  * **id** : BIGINT <<PK>>
+  --
+  * device_name : VARCHAR(100)
+  * device_type : VARCHAR(30)
+  pairing_code : VARCHAR(10)
+  code_expires_at : TIMESTAMP
+  * status : VARCHAR(30)
+  last_heartbeat : TIMESTAMP
+  patient_id : BIGINT <<FK>>
+  ip_address : VARCHAR(45)
+  * is_blocked : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "telemetry_samples" as telemetry_samples {
+  * **id** : BIGINT <<PK>>
+  --
+  live_session_id : BIGINT <<FK>>
+  patient_id : BIGINT
+  * heart_rate : INT
+  * stress_score : INT
+  * hrv : INT
+  * breathing_rate : INT
+  recorded_at : TIMESTAMP
+}
+
+entity "mood_entries" as mood_entries {
+  * **id** : BIGINT <<PK>>
+  --
+  * patient_id : BIGINT <<FK>>
+  * score : INT
+  * primary_emotion : VARCHAR(50)
+  notes : TEXT
+  recorded_at : TIMESTAMP
+}
+
+entity "thought_records" as thought_records {
+  * **id** : BIGINT <<PK>>
+  --
+  * patient_id : BIGINT <<FK>>
+  * situation : TEXT
+  * automatic_thought : TEXT
+  * cognitive_distortion : VARCHAR(100)
+  * rational_response : TEXT
+  * outcome_belief : INT
+  created_at : TIMESTAMP
+}
+
+entity "homework" as homework {
+  * **id** : BIGINT <<PK>>
+  --
+  * patient_id : BIGINT <<FK>>
+  * therapist_id : BIGINT <<FK>>
+  * title : VARCHAR(150)
+  description : TEXT
+  * due_date : DATE
+  * completed : BOOLEAN
+  * reminder_sent : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "badges" as badges {
+  * **id** : BIGINT <<PK>>
+  --
+  * patient_id : BIGINT <<FK>>
+  * badge_type : VARCHAR(50)
+  * title : VARCHAR(100)
+  * description : VARCHAR(255)
+  * icon_name : VARCHAR(50)
+  awarded_at : TIMESTAMP
+}
+
+entity "messages" as messages {
+  * **id** : BIGINT <<PK>>
+  --
+  * sender_id : BIGINT <<FK>>
+  * recipient_id : BIGINT <<FK>>
+  * content : TEXT
+  * is_read : BOOLEAN
+  sent_at : TIMESTAMP
+}
+
+entity "support_tickets" as support_tickets {
+  * **id** : BIGINT <<PK>>
+  --
+  * created_by : BIGINT <<FK>>
+  * title : VARCHAR(150)
+  * description : TEXT
+  * priority : VARCHAR(20)
+  * status : VARCHAR(20)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "ticket_replies" as ticket_replies {
+  * **id** : BIGINT <<PK>>
+  --
+  * ticket_id : BIGINT <<FK>>
+  * author_id : BIGINT <<FK>>
+  * message : TEXT
+  created_at : TIMESTAMP
+}
+
+entity "system_settings" as system_settings {
+  * **id** : BIGINT <<PK>>
+  --
+  * setting_key : VARCHAR(100) <<UK>>
+  * setting_value : VARCHAR(255)
+  description : VARCHAR(255)
+  updated_at : TIMESTAMP
+}
+
+entity "audit_logs" as audit_logs {
+  * **id** : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  * action : VARCHAR(100)
+  details : TEXT
+  ip_address : VARCHAR(45)
+  created_at : TIMESTAMP
+}
+
+' Relationships
+users |o--o{ users : "supervises (assigned_therapist_id)"
+users |o--o{ therapy_sessions : "creates"
+users ||--o{ therapy_plans : "patient_id"
+users ||--o{ therapy_plans : "therapist_id"
+therapy_plans ||--o{ exposure_levels : "contains"
+therapy_sessions |o--o{ exposure_levels : "linked template"
+users ||--o{ session_assignments : "assigned"
+therapy_sessions ||--o{ session_assignments : "template"
+therapy_plans |o--o{ session_assignments : "plan"
+therapy_sessions ||--o{ live_sessions : "instantiates"
+users ||--o{ live_sessions : "patient / therapist"
+therapy_sessions ||--o{ session_results : "produces"
+users ||--o{ session_results : "completes"
+session_results |o--o{ feedbacks : "linked result"
+users ||--o{ feedbacks : "submits"
+therapy_sessions ||--o{ feedbacks : "rates"
+users |o--o{ vr_devices : "paired_to"
+live_sessions |o--o{ telemetry_samples : "streams"
+users ||--o{ mood_entries : "logs"
+users ||--o{ thought_records : "authors"
+users ||--o{ homework : "patient / therapist"
+users ||--o{ badges : "earns"
+users ||--o{ messages : "sender / recipient"
+users ||--o{ support_tickets : "opens"
+support_tickets ||--o{ ticket_replies : "has"
+users ||--o{ ticket_replies : "writes"
+users |o--o{ audit_logs : "performs"
 
 @enduml

@@ -18,8 +18,12 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Controller powering the Therapist Live Remote-Guided Control Room,
+ * coordinating live session state transitions, real-time environment/intensity steering,
+ * breathing guide toggles, floating VR HUD prompts, and emergency stops.
+ */
 @WebServlet(name = "LiveControlServlet", urlPatterns = {"/therapist/live-control"})
 public class LiveControlServlet extends BaseServlet {
 

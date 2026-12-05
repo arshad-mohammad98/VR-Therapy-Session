@@ -1,6 +1,9 @@
 package com.vrtherapy.dto;
 
 
+/**
+ * Data transfer object representing a patient's daily mood journal submission.
+ */
 public class MoodEntryDto {
 
     private int moodScore = 5;

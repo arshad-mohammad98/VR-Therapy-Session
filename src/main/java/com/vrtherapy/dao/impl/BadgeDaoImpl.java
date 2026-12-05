@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link BadgeDao} persisting patient clinical milestones
+ * in the {@code badges} table.
+ */
 public class BadgeDaoImpl extends BaseJdbcDao implements BadgeDao {
 
     @Override

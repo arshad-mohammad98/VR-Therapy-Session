@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link ThoughtRecordDao} persisting patient CBT
+ * thought restructuring worksheets in {@code thought_records}.
+ */
 public class ThoughtRecordDaoImpl extends BaseJdbcDao implements ThoughtRecordDao {
 
     @Override

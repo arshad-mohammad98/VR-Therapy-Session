@@ -2,6 +2,9 @@ package com.vrtherapy.dto;
 
 import com.vrtherapy.model.DeviceType;
 
+/**
+ * Data transfer object capturing VR headset/browser registration fields.
+ */
 public class DeviceRegistrationDto {
 
     private String deviceName;

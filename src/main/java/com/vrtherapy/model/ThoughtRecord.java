@@ -74,4 +74,25 @@ public class ThoughtRecord extends BaseEntity {
     public void setOutcomeBelief(int outcomeBelief) {
         this.outcomeBelief = outcomeBelief;
     }
+
+    /**
+     * View-layer alias returning the rational counter-thought text for JSP EL bindings.
+     */
+    public String getRationalAlternative() {
+        return rationalResponse;
+    }
+
+    /**
+     * View-layer alias returning the record timestamp for JSP EL bindings.
+     */
+    public java.time.LocalDateTime getRecordedAt() {
+        return getCreatedAt();
+    }
+
+    /**
+     * View-layer summary label showing belief outcome percentage alongside cognitive distortion.
+     */
+    public String getEmotion() {
+        return "Belief " + outcomeBelief + "%";
+    }
 }

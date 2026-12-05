@@ -30,6 +30,9 @@ public class TelemetryApiServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String liveIdStr = req.getParameter("liveSessionId");
         if (liveIdStr == null || liveIdStr.isEmpty()) {
+            liveIdStr = req.getParameter("liveId");
+        }
+        if (liveIdStr == null || liveIdStr.isEmpty()) {
             sendErrorJson(resp, HttpServletResponse.SC_BAD_REQUEST, "Missing liveSessionId parameter");
             return;
         }
@@ -38,10 +41,15 @@ public class TelemetryApiServlet extends BaseServlet {
         List<TelemetrySample> samples = telemetryService.getSamplesForSession(liveSessionId);
         LiveSession session = liveSessionService.getLiveSession(liveSessionId).orElse(null);
 
+        int hr = session != null ? session.getCurrentHeartRate() : 75;
+        int stress = session != null ? session.getCurrentStressScore() : 4;
+
         Map<String, Object> data = new HashMap<>();
         data.put("liveSessionId", liveSessionId);
-        data.put("currentHeartRate", session != null ? session.getCurrentHeartRate() : 75);
-        data.put("currentStressScore", session != null ? session.getCurrentStressScore() : 4);
+        data.put("currentHeartRate", hr);
+        data.put("heartRate", hr);
+        data.put("currentStressScore", stress);
+        data.put("stressRating", stress);
         data.put("elapsedSeconds", session != null ? session.getElapsedSeconds() : 0);
         data.put("state", session != null ? session.getState().name() : "UNKNOWN");
         data.put("currentEnvironment", session != null ? session.getCurrentEnvironment().name() : "CALM_BEACH");
@@ -56,9 +64,17 @@ public class TelemetryApiServlet extends BaseServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         User user = getCurrentUser(req);
         try {
-            Long liveSessionId = Long.parseLong(req.getParameter("liveSessionId"));
+            String liveIdParam = req.getParameter("liveSessionId");
+            if (liveIdParam == null || liveIdParam.isEmpty()) {
+                liveIdParam = req.getParameter("liveId");
+            }
+            Long liveSessionId = (liveIdParam != null && !liveIdParam.isEmpty()) ? Long.parseLong(liveIdParam) : null;
             int heartRate = Integer.parseInt(req.getParameter("heartRate"));
-            int stressScore = Integer.parseInt(req.getParameter("stressScore"));
+            String stressParam = req.getParameter("stressScore");
+            if (stressParam == null || stressParam.isEmpty()) {
+                stressParam = req.getParameter("stressRating");
+            }
+            int stressScore = Integer.parseInt(stressParam);
 
             TelemetrySample sample = telemetryService.processSample(liveSessionId, user, heartRate, stressScore);
             Map<String, Object> responseData = new HashMap<>();

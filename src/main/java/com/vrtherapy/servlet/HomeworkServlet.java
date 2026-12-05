@@ -1,6 +1,5 @@
 package com.vrtherapy.servlet;
 
-import com.vrtherapy.model.Homework;
 import com.vrtherapy.model.Role;
 import com.vrtherapy.model.User;
 import com.vrtherapy.service.UserService;
@@ -14,8 +13,11 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List;
 
+/**
+ * Controller handling therapist homework prescriptions and patient homework
+ * completion reflections across {@code /therapist/homework} and {@code /patient/homework}.
+ */
 @WebServlet(name = "HomeworkServlet", urlPatterns = {"/patient/homework", "/therapist/homework"})
 public class HomeworkServlet extends BaseServlet {
 

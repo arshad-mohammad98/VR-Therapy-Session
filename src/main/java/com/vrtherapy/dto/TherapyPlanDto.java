@@ -2,6 +2,9 @@ package com.vrtherapy.dto;
 
 import com.vrtherapy.model.ConditionType;
 
+/**
+ * Data transfer object encapsulating multi-week therapy plan creation parameters.
+ */
 public class TherapyPlanDto {
 
     private Long patientId;

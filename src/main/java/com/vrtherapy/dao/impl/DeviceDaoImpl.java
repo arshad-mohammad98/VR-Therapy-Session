@@ -16,6 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link DeviceDao} managing VR hardware registration,
+ * pairing keys, heartbeat timestamps, and administrative blocking in {@code vr_devices}.
+ */
 public class DeviceDaoImpl extends BaseJdbcDao implements DeviceDao {
 
     @Override

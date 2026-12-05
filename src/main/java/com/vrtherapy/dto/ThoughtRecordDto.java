@@ -1,6 +1,9 @@
 package com.vrtherapy.dto;
 
 
+/**
+ * Data transfer object capturing CBT cognitive restructuring worksheet entries.
+ */
 public class ThoughtRecordDto {
 
     private String situation;

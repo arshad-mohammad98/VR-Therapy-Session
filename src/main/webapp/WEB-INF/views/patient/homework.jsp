@@ -4,60 +4,64 @@
 <c:set var="pageTitle" value="My Homework & Exercises" />
 <jsp:include page="../layout/header.jsp" />
 
-<div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 1.85rem; font-weight: 700; color: #0f172a;">Assigned Exercises &amp; Homework</h1>
-    <p style="color: #64748b; margin-top: 0.25rem;">
-        Complete prescribed between-session practices and submit self-reflections to your therapist.
-    </p>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assigned Exercises &amp; Homework</h1>
+        <p class="page-subtitle">
+            Complete prescribed between-session practices and submit self-reflections to your therapist.
+        </p>
+    </div>
 </div>
 
-<div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); max-width: 800px;">
-    <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem;">Clinical Assignments (${fn:length(homeworkList)})</h2>
+<section class="card" style="max-width: 860px;">
+    <h2 class="card-title" style="margin-bottom: 1.25rem;">Clinical Assignments (${fn:length(homeworkList)})</h2>
 
     <c:choose>
         <c:when test="${not empty homeworkList}">
-            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="list-stack">
                 <c:forEach var="hw" items="${homeworkList}">
-                    <div style="border: 2px solid ${hw.completed ? '#bbf7d0' : '#e2e8f0'}; border-radius: 12px; padding: 1.5rem; background: ${hw.completed ? '#f0fdf4' : '#ffffff'};">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                    <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e293b;">${hw.title}</h3>
-                                    <span class="badge badge-info">${hw.category}</span>
-                                    <c:choose>
-                                        <c:when test="${hw.completed}">
-                                            <span class="badge badge-success">✓ COMPLETED</span>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <span class="badge" style="background: #fef3c7; color: #92400e;">DUE: ${hw.dueDate}</span>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </div>
-                                <p style="color: #475569; font-size: 0.9rem; margin-top: 0.5rem; line-height: 1.5;">${hw.description}</p>
-                            </div>
+                    <div class="list-item-card" style="border: 2px solid ${hw.completed ? 'var(--success-border)' : 'var(--border-color)'}; background: ${hw.completed ? '#f0fdf4' : 'var(--bg-surface)'};">
+                        <div class="btn-group" style="margin-bottom: 0.45rem;">
+                            <h3 style="font-size: 1.1rem; font-weight: 700;">${hw.title}</h3>
+                            <span class="badge badge-info">${hw.category}</span>
+                            <c:choose>
+                                <c:when test="${hw.completed}">
+                                    <span class="badge badge-success">✓ COMPLETED</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="badge badge-warning">DUE: ${hw.dueDate}</span>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
+                        <p class="stat-subtext" style="color: var(--text-body);">${hw.description}</p>
 
                         <c:choose>
                             <c:when test="${hw.completed}">
-                                <div style="margin-top: 1rem; background: white; padding: 1rem; border-radius: 8px; border: 1px solid #bbf7d0; font-size: 0.875rem; color: #166534;">
-                                    <strong>Your Submitted Reflection:</strong>
-                                    <p style="margin-top: 0.25rem;">&ldquo;${hw.completionNotes}&rdquo;</p>
-                                </div>
+                                <c:if test="${not empty hw.completionNotes}">
+                                    <div class="list-item-card-white" style="margin-top: 0.85rem; border-color: var(--success-border); color: #065f46; font-size: 0.875rem;">
+                                        <strong>Your Submitted Reflection:</strong>
+                                        <p style="margin-top: 0.25rem;">&ldquo;${hw.completionNotes}&rdquo;</p>
+                                    </div>
+                                </c:if>
                             </c:when>
                             <c:otherwise>
-                                <form action="${pageContext.request.contextPath}/patient/homework" method="post" style="margin-top: 1rem; border-top: 1px dashed #cbd5e1; padding-top: 1rem;">
+                                <form action="${pageContext.request.contextPath}/patient/homework" method="post" class="form-stack"
+                                      style="margin-top: 1rem; border-top: 1px dashed var(--border-strong); padding-top: 1rem;" data-validate="true">
                                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}" />
                                     <input type="hidden" name="action" value="complete" />
                                     <input type="hidden" name="homeworkId" value="${hw.id}" />
 
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
-                                        Completion Self-Reflection:
-                                    </label>
-                                    <textarea name="reflection" required rows="2" placeholder="Describe your experience during this exercise..."
-                                              style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;"></textarea>
-                                    <button type="submit" style="margin-top: 0.5rem; padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
-                                        Mark Completed &amp; Submit Reflection
-                                    </button>
+                                    <div class="form-group">
+                                        <label for="reflection-${hw.id}" class="form-label">Completion Self-Reflection</label>
+                                        <textarea id="reflection-${hw.id}" name="reflection" class="form-control" required rows="2"
+                                                  data-error-required="Please write a short reflection before marking complete."
+                                                  placeholder="Describe your experience during this exercise..."></textarea>
+                                    </div>
+                                    <div>
+                                        <button type="submit" class="btn btn-success btn-sm" data-loading-text="Submitting...">
+                                            Mark Completed &amp; Submit Reflection
+                                        </button>
+                                    </div>
                                 </form>
                             </c:otherwise>
                         </c:choose>
@@ -66,9 +70,9 @@
             </div>
         </c:when>
         <c:otherwise>
-            <p style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 2rem 0;">No homework assigned at this time.</p>
+            <p class="stat-subtext" style="text-align: center; padding: 2rem 0;">No homework assigned at this time.</p>
         </c:otherwise>
     </c:choose>
-</div>
+</section>
 
 <jsp:include page="../layout/footer.jsp" />

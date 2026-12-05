@@ -1,0 +1,25 @@
+# ==============================================================================
+# Example Database Configuration for Virtual Reality Therapy Sessions (MySQL 8)
+# ==============================================================================
+# Copy this file to src/main/resources/db.properties and db.properties,
+# replace placeholders with your local MySQL credentials, and rebuild the WAR.
+# ==============================================================================
+
+db.mode=mysql
+
+# MySQL 8.x Connection Settings
+db.mysql.driver=com.mysql.cj.jdbc.Driver
+db.mysql.url=jdbc:mysql://localhost:3306/vrtherapy_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+db.mysql.user=your_mysql_user
+db.mysql.password=your_password
+
+# Embedded H2 Fallback Settings (used when db.mode=embedded)
+db.embedded.driver=org.h2.Driver
+db.embedded.url=jdbc:h2:file:./data/vrtherapy_jdbc_db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;AUTO_SERVER=TRUE
+db.embedded.user=sa
+db.embedded.password=
+
+# Connection Pool Parameters
+pool.initialSize=5
+pool.maxSize=20
+pool.connectionTimeoutMs=5000

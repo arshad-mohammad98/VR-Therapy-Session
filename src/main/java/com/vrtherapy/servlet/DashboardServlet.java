@@ -21,6 +21,7 @@ import com.vrtherapy.service.impl.TherapyPlanServiceImpl;
 import com.vrtherapy.service.impl.TherapySessionServiceImpl;
 import com.vrtherapy.service.impl.UserServiceImpl;
 import com.vrtherapy.service.impl.WellbeingServiceImpl;
+import com.vrtherapy.util.DbHealthCheck;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,6 +72,7 @@ public class DashboardServlet extends BaseServlet {
         } else {
             // ADMIN
             req.setAttribute("systemStatus", systemMetricsService.getSystemStatus());
+            req.setAttribute("dbHealth", DbHealthCheck.check());
             req.setAttribute("allUsers", userService.getAllUsers());
             req.setAttribute("allDevices", devicePairingService.getAllDevices());
             forward(req, resp, "admin/dashboard");

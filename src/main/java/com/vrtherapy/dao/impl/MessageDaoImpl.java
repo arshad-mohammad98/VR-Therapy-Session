@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link MessageDao} persisting encrypted/authenticated
+ * patient-therapist messages in {@code messages}.
+ */
 public class MessageDaoImpl extends BaseJdbcDao implements MessageDao {
 
     @Override

@@ -19,6 +19,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Controller rendering the WebXR A-Frame 3D therapy scene ({@code /vr/launch})
+ * and recording post-session physiological &amp; subjective outcomes.
+ */
 @WebServlet(name = "VrLaunchServlet", urlPatterns = {"/vr/launch"})
 public class VrLaunchServlet extends BaseServlet {
 

@@ -1,6 +1,5 @@
 package com.vrtherapy.servlet;
 
-import com.vrtherapy.model.LiveSession;
 import com.vrtherapy.model.User;
 import com.vrtherapy.service.LiveSessionService;
 import com.vrtherapy.service.impl.LiveSessionServiceImpl;

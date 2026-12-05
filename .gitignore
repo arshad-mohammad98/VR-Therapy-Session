@@ -1,8 +1,37 @@
+# Maven build artifacts
 target/
+*.war
+*.ear
+
+# Local embedded database files
 data/
-*.log
+
+# IDE & editor files
 .idea/
-.vscode/
 *.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs & temp files
+*.log
+*.tmp
+*.swp
+
+# Local keystores & sensitive security artifacts (never commit)
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Node dependencies (if any local tooling added)
+node_modules/
+
+# OS metadata files
 .DS_Store
 Thumbs.db
+desktop.ini

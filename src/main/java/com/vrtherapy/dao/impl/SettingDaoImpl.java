@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link SettingDao} reading and updating global
+ * platform settings in {@code system_settings}.
+ */
 public class SettingDaoImpl extends BaseJdbcDao implements SettingDao {
 
     @Override

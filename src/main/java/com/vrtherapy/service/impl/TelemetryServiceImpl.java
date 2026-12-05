@@ -17,6 +17,10 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service implementation ingesting live biometric telemetry pulses, updating active
+ * session vitals, and evaluating Crisis Detection Strategy rules in real time.
+ */
 public class TelemetryServiceImpl implements TelemetryService {
 
     private static final Logger logger = LoggerFactory.getLogger(TelemetryServiceImpl.class);

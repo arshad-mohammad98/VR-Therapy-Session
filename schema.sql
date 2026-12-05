@@ -1,7 +1,12 @@
 -- ==============================================================================
 -- Virtual Reality Therapy Sessions: Connected VR Mental Health Platform
--- Database Schema for MySQL 8.x / H2 in MySQL Mode
+-- Database Schema for MySQL 8.x (Primary) / H2 in MySQL Mode (Optional Fallback)
 -- ==============================================================================
+
+CREATE DATABASE IF NOT EXISTS vrtherapy_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+USE vrtherapy_db;
 
 -- 1. Users Table (Base entity for Patient, Therapist, Admin)
 CREATE TABLE IF NOT EXISTS users (

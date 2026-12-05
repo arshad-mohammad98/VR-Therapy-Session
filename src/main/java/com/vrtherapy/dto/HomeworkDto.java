@@ -2,6 +2,9 @@ package com.vrtherapy.dto;
 
 import java.time.LocalDate;
 
+/**
+ * Data transfer object carrying therapist-prescribed inter-session homework fields.
+ */
 public class HomeworkDto {
 
     private Long patientId;

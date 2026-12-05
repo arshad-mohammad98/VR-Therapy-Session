@@ -1,6 +1,9 @@
 package com.vrtherapy.strategy;
 
-
+/**
+ * Badge rule strategy awarding the Virtual Pioneer badge upon completion
+ * of a patient's first immersive VR therapy session.
+ */
 public class FirstSessionBadgeStrategy implements BadgeStrategy {
 
     @Override

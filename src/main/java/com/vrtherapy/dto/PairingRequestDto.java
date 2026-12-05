@@ -1,6 +1,9 @@
 package com.vrtherapy.dto;
 
 
+/**
+ * Data transfer object carrying a 6-digit device pairing code and client identifier.
+ */
 public class PairingRequestDto {
 
     private String pairingCode;

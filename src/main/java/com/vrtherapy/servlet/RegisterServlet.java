@@ -15,6 +15,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Controller handling self-service Patient and Therapist account registration
+ * with BCrypt password hashing and audit logging ({@code /register}).
+ */
 @WebServlet(name = "RegisterServlet", urlPatterns = {"/register"})
 public class RegisterServlet extends BaseServlet {
 

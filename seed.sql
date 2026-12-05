@@ -1,23 +1,30 @@
 -- ==============================================================================
 -- Virtual Reality Therapy Sessions: Connected VR Mental Health Platform
 -- Seed Data for Testing and Demonstration
--- Default Passwords:
--- admin / admin123
--- therapist1, therapist2, patient1, patient2, etc. / password123
+-- Default Logins:
+--   admin       / admin123      (ADMIN)
+--   therapist1  / therapist123  (THERAPIST - Dr. Sarah Jenkins, PsyD)
+--   therapist2  / therapist123  (THERAPIST - Dr. Marcus Vance, MD)
+--   patient1    / patient123    (PATIENT - Alex Turner)
+--   patient2    / patient123    (PATIENT - Emma Watson)
 -- ==============================================================================
 
+USE vrtherapy_db;
+
 -- 1. Users (1 Admin, 2 Therapists, 5 Patients)
--- BCrypt for 'admin123': $2a$10$qR6eQ7O6pL4U0.7u4I1Oue6J1aF4Xn2G3e.dM3jJ7V2O2z.9h1G.S
--- BCrypt for 'password123': $2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8
+-- Verified jBCrypt (cost 10) hashes:
+--   admin123     -> $2a$10$lXbXc66Capot5FsLoxQ4f.fTITqv4xKYfrZfuLsTSnzwSwHXOe9uS
+--   therapist123 -> $2a$10$BriACBrDTl01yZAW.Y6UCejhtP5tSagCwkA6.HdVCpfbFgwlmWrfO
+--   patient123   -> $2a$10$VvXeLTmTn20pT8gEmo22vOvXKf.gb.Ji3wuiGdzyyBA9uulXoMDSe
 INSERT INTO users (id, username, password, full_name, email, role, active, phone, clinical_bio_or_notes, assigned_therapist_id, emergency_contact, baseline_anxiety, license_number, specialization, department) VALUES
-(1, 'admin', '$2a$10$qR6eQ7O6pL4U0.7u4I1Oue6J1aF4Xn2G3e.dM3jJ7V2O2z.9h1G.S', 'System Administrator', 'admin@vrtherapy.org', 'ADMIN', TRUE, '+1-555-0100', 'Chief Systems Administrator and Security Officer', NULL, NULL, NULL, NULL, NULL, 'Clinical IT & Operations'),
-(2, 'dr_sarah', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'Dr. Sarah Jenkins, PsyD', 'sarah.jenkins@vrtherapy.org', 'THERAPIST', TRUE, '+1-555-0102', 'Clinical Psychologist specializing in Anxiety Disorders, PTSD, and Exposure Therapy.', NULL, NULL, NULL, 'PSY-90214-CA', 'Exposure Therapy & PTSD', NULL),
-(3, 'dr_marcus', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'Dr. Marcus Vance, MD', 'marcus.vance@vrtherapy.org', 'THERAPIST', TRUE, '+1-555-0103', 'Neuropsychiatrist focusing on Panic Disorders, Social Phobia, and Somatosensory Regulation.', NULL, NULL, NULL, 'MED-48192-NY', 'Phobias & Neuro-Regulation', NULL),
-(4, 'alex_turner', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'Alex Turner', 'alex.turner@example.com', 'PATIENT', TRUE, '+1-555-0201', 'Referred for Generalized Anxiety Disorder and Acrophobia (fear of heights).', 2, 'Jane Turner (+1-555-9001, Mother)', 6, NULL, NULL, NULL),
-(5, 'emma_watson', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'Emma Watson', 'emma.watson@example.com', 'PATIENT', TRUE, '+1-555-0202', 'Referred for Social Anxiety Disorder with avoidance behaviors in public speaking.', 2, 'David Watson (+1-555-9002, Spouse)', 7, NULL, NULL, NULL),
-(6, 'david_beck', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'David Beck', 'david.beck@example.com', 'PATIENT', TRUE, '+1-555-0203', 'Undergoing trauma-informed therapy following motor vehicle accident (PTSD).', 3, 'Sarah Beck (+1-555-9003, Sister)', 8, NULL, NULL, NULL),
-(7, 'sophia_chen', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'Sophia Chen', 'sophia.chen@example.com', 'PATIENT', TRUE, '+1-555-0204', 'Experiencing severe work-related chronic stress and acute insomnia.', 3, 'Robert Chen (+1-555-9004, Father)', 5, NULL, NULL, NULL),
-(8, 'james_wilson', '$2a$10$O0Wc8mXyYvYv9QyM8K8X..n2U1X.vX9L2QyK3U4v1X.yYvYv9QyM8', 'James Wilson', 'james.wilson@example.com', 'PATIENT', TRUE, '+1-555-0205', 'Mild depressive symptoms and claustrophobia; responsive to calming nature environments.', 2, 'Mary Wilson (+1-555-9005, Spouse)', 4, NULL, NULL, NULL);
+(1, 'admin', '$2a$10$lXbXc66Capot5FsLoxQ4f.fTITqv4xKYfrZfuLsTSnzwSwHXOe9uS', 'System Administrator', 'admin@vrtherapy.org', 'ADMIN', TRUE, '+1-555-0100', 'Chief Systems Administrator and Security Officer', NULL, NULL, NULL, NULL, NULL, 'Clinical IT & Operations'),
+(2, 'therapist1', '$2a$10$BriACBrDTl01yZAW.Y6UCejhtP5tSagCwkA6.HdVCpfbFgwlmWrfO', 'Dr. Sarah Jenkins, PsyD', 'sarah.jenkins@vrtherapy.org', 'THERAPIST', TRUE, '+1-555-0102', 'Clinical Psychologist specializing in Anxiety Disorders, PTSD, and Exposure Therapy.', NULL, NULL, NULL, 'PSY-90214-CA', 'Exposure Therapy & PTSD', NULL),
+(3, 'therapist2', '$2a$10$BriACBrDTl01yZAW.Y6UCejhtP5tSagCwkA6.HdVCpfbFgwlmWrfO', 'Dr. Marcus Vance, MD', 'marcus.vance@vrtherapy.org', 'THERAPIST', TRUE, '+1-555-0103', 'Neuropsychiatrist focusing on Panic Disorders, Social Phobia, and Somatosensory Regulation.', NULL, NULL, NULL, 'MED-48192-NY', 'Phobias & Neuro-Regulation', NULL),
+(4, 'patient1', '$2a$10$VvXeLTmTn20pT8gEmo22vOvXKf.gb.Ji3wuiGdzyyBA9uulXoMDSe', 'Alex Turner', 'alex.turner@example.com', 'PATIENT', TRUE, '+1-555-0201', 'Referred for Generalized Anxiety Disorder and Acrophobia (fear of heights).', 2, 'Jane Turner (+1-555-9001, Mother)', 6, NULL, NULL, NULL),
+(5, 'patient2', '$2a$10$VvXeLTmTn20pT8gEmo22vOvXKf.gb.Ji3wuiGdzyyBA9uulXoMDSe', 'Emma Watson', 'emma.watson@example.com', 'PATIENT', TRUE, '+1-555-0202', 'Referred for Social Anxiety Disorder with avoidance behaviors in public speaking.', 2, 'David Watson (+1-555-9002, Spouse)', 7, NULL, NULL, NULL),
+(6, 'patient3', '$2a$10$VvXeLTmTn20pT8gEmo22vOvXKf.gb.Ji3wuiGdzyyBA9uulXoMDSe', 'David Beck', 'david.beck@example.com', 'PATIENT', TRUE, '+1-555-0203', 'Undergoing trauma-informed therapy following motor vehicle accident (PTSD).', 3, 'Sarah Beck (+1-555-9003, Sister)', 8, NULL, NULL, NULL),
+(7, 'patient4', '$2a$10$VvXeLTmTn20pT8gEmo22vOvXKf.gb.Ji3wuiGdzyyBA9uulXoMDSe', 'Sophia Chen', 'sophia.chen@example.com', 'PATIENT', TRUE, '+1-555-0204', 'Experiencing severe work-related chronic stress and acute insomnia.', 3, 'Robert Chen (+1-555-9004, Father)', 5, NULL, NULL, NULL),
+(8, 'patient5', '$2a$10$VvXeLTmTn20pT8gEmo22vOvXKf.gb.Ji3wuiGdzyyBA9uulXoMDSe', 'James Wilson', 'james.wilson@example.com', 'PATIENT', TRUE, '+1-555-0205', 'Mild depressive symptoms and claustrophobia; responsive to calming nature environments.', 2, 'Mary Wilson (+1-555-9005, Spouse)', 4, NULL, NULL, NULL);
 
 -- 2. Therapy Sessions (6 Standard VR Protocol Templates)
 INSERT INTO therapy_sessions (id, title, condition_type, vr_environment, default_duration_minutes, intensity_level, audio_enabled, guided_breathing_enabled, therapist_notes, config_json, created_by) VALUES

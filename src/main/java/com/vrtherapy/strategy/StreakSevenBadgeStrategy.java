@@ -1,6 +1,8 @@
 package com.vrtherapy.strategy;
 
-
+/**
+ * Badge rule strategy rewarding consistent 7-day or 7-session therapeutic adherence.
+ */
 public class StreakSevenBadgeStrategy implements BadgeStrategy {
 
     @Override

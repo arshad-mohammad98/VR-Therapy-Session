@@ -15,6 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link SessionDao} persisting VR therapy session
+ * protocol templates and generated WebXR JSON configs in {@code therapy_sessions}.
+ */
 public class SessionDaoImpl extends BaseJdbcDao implements SessionDao {
 
     @Override

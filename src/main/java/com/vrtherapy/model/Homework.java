@@ -83,4 +83,40 @@ public class Homework extends BaseEntity {
     public void setReminderSent(boolean reminderSent) {
         this.reminderSent = reminderSent;
     }
+
+    /**
+     * Derives a clinical practice category badge label from the assignment title/description.
+     */
+    public String getCategory() {
+        String text = ((title != null ? title : "") + " " + (description != null ? description : "")).toLowerCase();
+        if (text.contains("breath")) {
+            return "VR Breathing";
+        }
+        if (text.contains("thought")) {
+            return "CBT Thought Record";
+        }
+        if (text.contains("mood")) {
+            return "Mood Tracking";
+        }
+        return "Clinical Practice";
+    }
+
+    /**
+     * Extracts patient completion reflection notes appended when the task is marked complete.
+     */
+    public String getCompletionNotes() {
+        if (description == null) {
+            return null;
+        }
+        String marker = "[Patient Completion Reflection:";
+        int idx = description.indexOf(marker);
+        if (idx < 0) {
+            return null;
+        }
+        String tail = description.substring(idx + marker.length()).trim();
+        if (tail.endsWith("]")) {
+            tail = tail.substring(0, tail.length() - 1).trim();
+        }
+        return tail;
+    }
 }

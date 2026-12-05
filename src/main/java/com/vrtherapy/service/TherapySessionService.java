@@ -1,7 +1,6 @@
 package com.vrtherapy.service;
 
 import com.vrtherapy.dto.TherapySessionDto;
-import com.vrtherapy.model.ConditionType;
 import com.vrtherapy.model.EnvironmentType;
 import com.vrtherapy.model.TherapySession;
 import com.vrtherapy.model.User;

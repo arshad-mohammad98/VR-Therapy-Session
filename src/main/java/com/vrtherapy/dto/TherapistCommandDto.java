@@ -2,6 +2,9 @@ package com.vrtherapy.dto;
 
 import com.vrtherapy.model.EnvironmentType;
 
+/**
+ * Data transfer object representing a live clinician steering command for WebXR sessions.
+ */
 public class TherapistCommandDto {
 
     private String commandType; // SET_INTENSITY, SWITCH_ENVIRONMENT, TOGGLE_BREATHING, VR_PROMPT, PAUSE, RESUME, EMERGENCY_STOP

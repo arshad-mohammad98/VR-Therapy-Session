@@ -16,6 +16,10 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Service implementation orchestrating therapist-to-patient VR session scheduling,
+ * assignment lifecycle transitions, and cancellation authorization checks.
+ */
 public class SessionAssignmentServiceImpl implements SessionAssignmentService {
 
     private static final Logger logger = LoggerFactory.getLogger(SessionAssignmentServiceImpl.class);

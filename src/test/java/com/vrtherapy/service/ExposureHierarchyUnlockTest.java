@@ -3,7 +3,6 @@ package com.vrtherapy.service;
 import com.vrtherapy.dao.ExposureLevelDao;
 import com.vrtherapy.dao.PlanDao;
 import com.vrtherapy.model.ExposureLevel;
-import com.vrtherapy.model.TherapyPlan;
 import com.vrtherapy.service.impl.TherapyPlanServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

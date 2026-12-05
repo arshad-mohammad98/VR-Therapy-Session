@@ -22,6 +22,9 @@ public class CommandApiServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String liveIdStr = req.getParameter("liveSessionId");
         if (liveIdStr == null || liveIdStr.isEmpty()) {
+            liveIdStr = req.getParameter("sessionId");
+        }
+        if (liveIdStr == null || liveIdStr.isEmpty()) {
             sendErrorJson(resp, HttpServletResponse.SC_BAD_REQUEST, "Missing liveSessionId parameter");
             return;
         }

@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link HomeworkDao} persisting inter-session
+ * patient assignments and reminder status in {@code homework}.
+ */
 public class HomeworkDaoImpl extends BaseJdbcDao implements HomeworkDao {
 
     @Override

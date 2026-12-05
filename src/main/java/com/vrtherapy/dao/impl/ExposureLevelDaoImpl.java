@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link ExposureLevelDao} managing ordered fear-ladder
+ * tiers and unlock flags in {@code exposure_levels}.
+ */
 public class ExposureLevelDaoImpl extends BaseJdbcDao implements ExposureLevelDao {
 
     @Override

@@ -13,6 +13,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Administrator controller managing user directory inspection and account
+ * activation/deactivation with audit trail recording.
+ */
 @WebServlet(name = "AdminUsersServlet", urlPatterns = {"/admin/users"})
 public class AdminUsersServlet extends BaseServlet {
 

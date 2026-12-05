@@ -15,6 +15,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Controller managing multi-week clinical {@link TherapyPlan} creation and overview
+ * for therapists ({@code /therapist/plan}).
+ */
 @WebServlet(name = "PlanServlet", urlPatterns = {"/therapist/plan"})
 public class PlanServlet extends BaseServlet {
 

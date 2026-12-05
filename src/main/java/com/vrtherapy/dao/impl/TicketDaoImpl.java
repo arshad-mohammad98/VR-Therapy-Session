@@ -16,25 +16,32 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link TicketDao} managing support tickets and
+ * threaded replies across {@code support_tickets} and {@code ticket_replies}.
+ */
 public class TicketDaoImpl extends BaseJdbcDao implements TicketDao {
 
     @Override
     public Optional<SupportTicket> findById(Long id) {
         String sql = "SELECT * FROM support_tickets WHERE id = ?";
+        SupportTicket ticket = null;
         Connection conn = getConnection();
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    SupportTicket ticket = mapRow(rs);
-                    ticket.setReplies(findRepliesByTicketId(id));
-                    return Optional.of(ticket);
+                    ticket = mapRow(rs);
                 }
             }
         } catch (SQLException e) {
             throw new DatabaseException("Failed to find ticket by ID: " + id, e);
         } finally {
             releaseConnection(conn);
+        }
+        if (ticket != null) {
+            ticket.setReplies(findRepliesByTicketId(id));
+            return Optional.of(ticket);
         }
         return Optional.empty();
     }

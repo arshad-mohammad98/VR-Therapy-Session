@@ -70,6 +70,9 @@ public class WellbeingServiceImpl implements WellbeingService {
             throw new ValidationException("Mood rating must be an integer between 1 and 10.");
         }
         MoodEntry entry = new MoodEntry(patient.getId(), moodScore, emotionTags != null ? emotionTags.trim() : "Calm", notes);
+        if (energyScore >= 1 && energyScore <= 10) {
+            entry.setEnergyLevel(energyScore);
+        }
         MoodEntry saved = moodDao.save(entry);
         logger.info("Patient {} logged mood score {} ({})", patient.getUsername(), moodScore, emotionTags);
         return saved;

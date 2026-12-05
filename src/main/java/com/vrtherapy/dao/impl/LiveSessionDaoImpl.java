@@ -15,6 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link LiveSessionDao} managing active remote-guided
+ * session state, vitals snapshots, and VR steering parameters in {@code live_sessions}.
+ */
 public class LiveSessionDaoImpl extends BaseJdbcDao implements LiveSessionDao {
 
     @Override

@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Raw JDBC implementation of {@link SessionAssignmentDao} managing scheduled patient
+ * VR session assignments in {@code session_assignments}.
+ */
 public class SessionAssignmentDaoImpl extends BaseJdbcDao implements SessionAssignmentDao {
 
     @Override

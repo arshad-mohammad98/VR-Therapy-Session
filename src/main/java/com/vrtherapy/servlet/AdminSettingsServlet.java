@@ -12,6 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Administrator controller managing global platform configuration thresholds
+ * (session limits, stress alert ceilings, heartbeat timeouts, maintenance mode).
+ */
 @WebServlet(name = "AdminSettingsServlet", urlPatterns = {"/admin/settings"})
 public class AdminSettingsServlet extends BaseServlet {
 

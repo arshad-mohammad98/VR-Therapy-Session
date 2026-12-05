@@ -1,7 +1,5 @@
 package com.vrtherapy.model;
 
-import java.util.Set;
-
 /**
  * State machine representing the clinical lifecycle of a live remote-guided VR therapy session.
  */

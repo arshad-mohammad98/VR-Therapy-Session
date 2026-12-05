@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Tables Schema — Virtual Reality Therapy Sessions</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #d8e2ee;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-soft: #f0fdfa;
+      --blue: #0369a1;
+      --blue-soft: #e0f2fe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem 3rem;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .hero h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .key {
+      display: inline-block;
+      padding: 0.14rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .key-pk { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .key-fk { background: var(--blue-soft); color: var(--blue); border: 1px solid #bae6fd; }
+    .key-uk { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+    .key-idx { background: var(--primary-soft); color: var(--primary); border: 1px solid #99f6e4; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      break-inside: avoid;
+    }
+    .card-head {
+      background: linear-gradient(135deg, #0f766e, #0e7490);
+      color: #ffffff;
+      padding: 0.9rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .card-domain {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card-purpose {
+      margin: 0;
+      padding: 0.7rem 1.15rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.42rem 0.9rem;
+      border-bottom: 1px solid #eef2f7;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    .col-name {
+      font-family: Consolas, "Courier New", monospace;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .col-type {
+      font-family: Consolas, "Courier New", monospace;
+      color: #334155;
+      font-size: 0.8rem;
+    }
+    .fk-target {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 0.12rem;
+    }
+    @media (max-width: 520px) {
+      body { padding: 1rem 0.75rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0.5rem; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1>Database Schema Cards &mdash; Virtual Reality Therapy Sessions</h1>
+        <p>All 19 MySQL 8 / H2 tables with columns, SQL data types, primary keys, foreign keys, and indexes.</p>
+      </div>
+      <div class="badge-row">
+        <span class="key key-pk">PK = Primary Key</span>
+        <span class="key key-fk">FK = Foreign Key</span>
+        <span class="key key-uk">UK = Unique Key</span>
+        <span class="key key-idx">IDX = Secondary Index</span>
+      </div>
+    </header>
+
+    <div id="tableGrid" class="grid"></div>
+  </div>
+
+  <script>
+    const tables = [
+      {
+        name: "users",
+        domain: "Identity",
+        purpose: "Patient, therapist, and admin accounts, BCrypt credentials, and clinical profile attributes.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["username", "VARCHAR(50)", "UK NOT NULL"],
+          ["password", "VARCHAR(255)", "NOT NULL"],
+          ["full_name", "VARCHAR(100)", "NOT NULL"],
+          ["email", "VARCHAR(100)", "UK NOT NULL"],
+          ["role", "VARCHAR(20)", "IDX NOT NULL"],
+          ["active", "BOOLEAN", "DEFAULT TRUE"],
+          ["phone", "VARCHAR(30)", "NULL"],
+          ["clinical_bio_or_notes", "TEXT", "NULL"],
+          ["assigned_therapist_id", "BIGINT", "Logical -> users(id)"],
+          ["emergency_contact", "VARCHAR(150)", "NULL"],
+          ["baseline_anxiety", "INT", "DEFAULT 5"],
+          ["license_number", "VARCHAR(100)", "NULL"],
+          ["specialization", "VARCHAR(100)", "NULL"],
+          ["department", "VARCHAR(100)", "NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"],
+          ["updated_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "therapy_sessions",
+        domain: "Clinical Planning",
+        purpose: "Reusable VR therapy session templates, condition tags, WebXR scenes, and default settings.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["title", "VARCHAR(150)", "NOT NULL"],
+          ["condition_type", "VARCHAR(50)", "IDX NOT NULL"],
+          ["vr_environment", "VARCHAR(50)", "NOT NULL"],
+          ["default_duration_minutes", "INT", "DEFAULT 15"],
+          ["intensity_level", "INT", "DEFAULT 1"],
+          ["audio_enabled", "BOOLEAN", "DEFAULT TRUE"],
+          ["guided_breathing_enabled", "BOOLEAN", "DEFAULT TRUE"],
+          ["therapist_notes", "TEXT", "NULL"],
+          ["config_json", "TEXT", "NULL"],
+          ["created_by", "BIGINT", "FK -> users(id)"],
+          ["created_at", "TIMESTAMP", "AUDIT"],
+          ["updated_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "therapy_plans",
+        domain: "Clinical Planning",
+        purpose: "Multi-week patient treatment plans linking a supervising therapist and patient.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["therapist_id", "BIGINT", "FK -> users(id)"],
+          ["title", "VARCHAR(150)", "NOT NULL"],
+          ["condition_type", "VARCHAR(50)", "NOT NULL"],
+          ["total_weeks", "INT", "DEFAULT 4"],
+          ["status", "VARCHAR(30)", "DEFAULT 'ACTIVE'"],
+          ["goals", "TEXT", "NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"],
+          ["updated_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "exposure_levels",
+        domain: "Clinical Planning",
+        purpose: "Progressive fear-hierarchy steps belonging to a therapy plan and optional VR template.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["plan_id", "BIGINT", "FK -> therapy_plans(id)"],
+          ["session_id", "BIGINT", "FK -> therapy_sessions(id)"],
+          ["level_order", "INT", "NOT NULL"],
+          ["title", "VARCHAR(150)", "NOT NULL"],
+          ["description", "TEXT", "NULL"],
+          ["distress_rating_threshold", "INT", "DEFAULT 5"],
+          ["is_unlocked", "BOOLEAN", "DEFAULT FALSE"],
+          ["notes", "TEXT", "NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "session_assignments",
+        domain: "Clinical Planning",
+        purpose: "Assigns VR therapy templates to patients with target scheduled dates and completion states.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["session_id", "BIGINT", "FK -> therapy_sessions(id)"],
+          ["plan_id", "BIGINT", "FK -> therapy_plans(id)"],
+          ["status", "VARCHAR(30)", "DEFAULT 'ASSIGNED'"],
+          ["scheduled_date", "DATE", "NULL"],
+          ["assigned_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "live_sessions",
+        domain: "Live VR",
+        purpose: "Real-time running VR therapy state, active scene, intensity level, breathing toggle, and HUD cues.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["session_id", "BIGINT", "FK -> therapy_sessions(id)"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["therapist_id", "BIGINT", "FK -> users(id)"],
+          ["state", "VARCHAR(30)", "DEFAULT 'SCHEDULED'"],
+          ["current_environment", "VARCHAR(50)", "NOT NULL"],
+          ["current_intensity", "INT", "DEFAULT 1"],
+          ["breathing_guide_active", "BOOLEAN", "DEFAULT TRUE"],
+          ["elapsed_seconds", "INT", "DEFAULT 0"],
+          ["current_heart_rate", "INT", "DEFAULT 75"],
+          ["current_stress_score", "INT", "DEFAULT 4"],
+          ["in_vr_message", "VARCHAR(255)", "NULL"],
+          ["started_at", "TIMESTAMP", "NULL"],
+          ["ended_at", "TIMESTAMP", "NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "session_results",
+        domain: "Live VR",
+        purpose: "Completed VR session metrics including pre/post stress scores, BPM peaks, and emergency stops.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["session_id", "BIGINT", "FK -> therapy_sessions(id)"],
+          ["patient_id", "BIGINT", "FK IDX -> users(id)"],
+          ["pre_stress_score", "INT", "NOT NULL"],
+          ["post_stress_score", "INT", "NOT NULL"],
+          ["duration_seconds", "INT", "DEFAULT 0"],
+          ["average_heart_rate", "INT", "DEFAULT 75"],
+          ["peak_heart_rate", "INT", "DEFAULT 85"],
+          ["emergency_stopped", "BOOLEAN", "DEFAULT FALSE"],
+          ["stop_reason", "VARCHAR(255)", "NULL"],
+          ["completion_notes", "TEXT", "NULL"],
+          ["completed_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "feedbacks",
+        domain: "Live VR",
+        purpose: "Patient comfort, cybersickness/nausea ratings, qualitative comments, and adaptive adjustments.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["result_id", "BIGINT", "FK -> session_results(id)"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["session_id", "BIGINT", "FK -> therapy_sessions(id)"],
+          ["rating", "INT", "NOT NULL"],
+          ["comfort_score", "INT", "NOT NULL"],
+          ["nausea_score", "INT", "NOT NULL"],
+          ["comments", "TEXT", "NULL"],
+          ["applied_adjustment", "TEXT", "NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "vr_devices",
+        domain: "Live VR",
+        purpose: "Registered VR headsets and mobile WebXR viewers paired with temporary 6-digit PIN codes.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["device_name", "VARCHAR(100)", "NOT NULL"],
+          ["device_type", "VARCHAR(30)", "NOT NULL"],
+          ["pairing_code", "VARCHAR(10)", "IDX"],
+          ["code_expires_at", "TIMESTAMP", "NULL"],
+          ["status", "VARCHAR(30)", "DEFAULT 'DISCONNECTED'"],
+          ["last_heartbeat", "TIMESTAMP", "NULL"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["ip_address", "VARCHAR(45)", "NULL"],
+          ["is_blocked", "BOOLEAN", "DEFAULT FALSE"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "telemetry_samples",
+        domain: "Live VR",
+        purpose: "Time-series biometric samples (heart rate, stress, HRV, breathing rate) during live sessions.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["live_session_id", "BIGINT", "FK IDX -> live_sessions(id)"],
+          ["patient_id", "BIGINT", "Logical -> users(id)"],
+          ["heart_rate", "INT", "NOT NULL"],
+          ["stress_score", "INT", "NOT NULL"],
+          ["hrv", "INT", "DEFAULT 65"],
+          ["breathing_rate", "INT", "DEFAULT 16"],
+          ["recorded_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "mood_entries",
+        domain: "Patient CBT",
+        purpose: "Patient self-reported mood scores (1-10), primary emotion tags, and journal reflections.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["score", "INT", "NOT NULL"],
+          ["primary_emotion", "VARCHAR(50)", "NOT NULL"],
+          ["notes", "TEXT", "NULL"],
+          ["recorded_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "thought_records",
+        domain: "Patient CBT",
+        purpose: "Cognitive Behavioral Therapy worksheets capturing distortions and rational reframes.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["situation", "TEXT", "NOT NULL"],
+          ["automatic_thought", "TEXT", "NOT NULL"],
+          ["cognitive_distortion", "VARCHAR(100)", "NOT NULL"],
+          ["rational_response", "TEXT", "NOT NULL"],
+          ["outcome_belief", "INT", "NOT NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "homework",
+        domain: "Patient CBT",
+        purpose: "Therapist-assigned practice exercises with due dates, completion status, and reminder flags.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["therapist_id", "BIGINT", "FK -> users(id)"],
+          ["title", "VARCHAR(150)", "NOT NULL"],
+          ["description", "TEXT", "NULL"],
+          ["due_date", "DATE", "NOT NULL"],
+          ["completed", "BOOLEAN", "DEFAULT FALSE"],
+          ["reminder_sent", "BOOLEAN", "DEFAULT FALSE"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "badges",
+        domain: "Patient CBT",
+        purpose: "Milestones awarded automatically to patients after sessions, low-stress progress, or journaling.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["patient_id", "BIGINT", "FK -> users(id)"],
+          ["badge_type", "VARCHAR(50)", "NOT NULL"],
+          ["title", "VARCHAR(100)", "NOT NULL"],
+          ["description", "VARCHAR(255)", "NOT NULL"],
+          ["icon_name", "VARCHAR(50)", "NOT NULL"],
+          ["awarded_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "messages",
+        domain: "Communication",
+        purpose: "Asynchronous clinician-patient inbox messages with read/unread tracking.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["sender_id", "BIGINT", "FK -> users(id)"],
+          ["recipient_id", "BIGINT", "FK -> users(id)"],
+          ["content", "TEXT", "NOT NULL"],
+          ["is_read", "BOOLEAN", "DEFAULT FALSE"],
+          ["sent_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "support_tickets",
+        domain: "Support",
+        purpose: "User-submitted technical/clinical helpdesk tickets managed by administrators.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["created_by", "BIGINT", "FK -> users(id)"],
+          ["title", "VARCHAR(150)", "NOT NULL"],
+          ["description", "TEXT", "NOT NULL"],
+          ["priority", "VARCHAR(20)", "DEFAULT 'MEDIUM'"],
+          ["status", "VARCHAR(20)", "DEFAULT 'OPEN'"],
+          ["created_at", "TIMESTAMP", "AUDIT"],
+          ["updated_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "ticket_replies",
+        domain: "Support",
+        purpose: "Threaded discussion replies belonging to a support ticket.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["ticket_id", "BIGINT", "FK -> support_tickets(id)"],
+          ["author_id", "BIGINT", "FK -> users(id)"],
+          ["message", "TEXT", "NOT NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "system_settings",
+        domain: "Administration",
+        purpose: "Global key-value runtime configuration settings controlled by administrators.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["setting_key", "VARCHAR(100)", "UK NOT NULL"],
+          ["setting_value", "VARCHAR(255)", "NOT NULL"],
+          ["description", "VARCHAR(255)", "NULL"],
+          ["updated_at", "TIMESTAMP", "AUDIT"]
+        ]
+      },
+      {
+        name: "audit_logs",
+        domain: "Administration",
+        purpose: "Immutable trail of security, pairing, login, and administrative configuration events.",
+        cols: [
+          ["id", "BIGINT", "PK"],
+          ["user_id", "BIGINT", "FK -> users(id)"],
+          ["action", "VARCHAR(100)", "NOT NULL"],
+          ["details", "TEXT", "NULL"],
+          ["ip_address", "VARCHAR(45)", "NULL"],
+          ["created_at", "TIMESTAMP", "AUDIT"]
+        ]
+      }
+    ];
+
+    function formatBadges(constraintText) {
+      const parts = [];
+      if (constraintText.includes("PK")) parts.push('<span class="key key-pk">PK</span>');
+      if (constraintText.includes("FK")) {
+        const ref = constraintText.split("->")[1]?.trim() || "";
+        parts.push('<span class="key key-fk">FK</span>' + (ref ? '<span class="fk-target">&rarr; ' + ref + '</span>' : ''));
+      }
+      if (constraintText.includes("UK")) parts.push('<span class="key key-uk">UK</span>');
+      if (constraintText.includes("IDX")) parts.push('<span class="key key-idx">IDX</span>');
+      if (!parts.length) return '<span class="fk-target">' + constraintText + '</span>';
+      return parts.join(" ");
+    }
+
+    const grid = document.getElementById("tableGrid");
+    grid.innerHTML = tables.map(t => `
+      <section class="card">
+        <div class="card-head">
+          <h2>${t.name}</h2>
+          <span class="card-domain">${t.domain}</span>
+        </div>
+        <p class="card-purpose">${t.purpose}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Type</th>
+              <th>Keys / Ref</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${t.cols.map(([c, type, key]) => `
+              <tr>
+                <td class="col-name">${c}</td>
+                <td class="col-type">${type}</td>
+                <td>${formatBadges(key)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </section>
+    `).join("");
+  </script>
+</body>
+</html>

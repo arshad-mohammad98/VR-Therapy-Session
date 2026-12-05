@@ -12,6 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+/**
+ * Administrator controller managing VR headset fleet visibility, forced disconnects,
+ * and device security blocking with audit logging.
+ */
 @WebServlet(name = "AdminDevicesServlet", urlPatterns = {"/admin/devices"})
 public class AdminDevicesServlet extends BaseServlet {
 
