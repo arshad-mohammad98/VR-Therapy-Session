@@ -89,6 +89,16 @@ public final class DbHealthCheck {
             public void releaseConnection(Connection conn) {
                 connectionManager.releaseConnection(conn);
             }
+
+            @Override
+            public boolean isFallbackActive() {
+                return connectionManager.isFallbackActive();
+            }
+
+            @Override
+            public String getFallbackReason() {
+                return connectionManager.getFallbackReason();
+            }
         });
     }
 
@@ -134,9 +144,14 @@ public final class DbHealthCheck {
                 if (meta != null) {
                     status.setDatabaseProduct(meta.getDatabaseProductName() + " " + meta.getDatabaseProductVersion());
                 }
-                status.setStatusMessage(status.isConnected()
-                        ? "Database connection pool is healthy and responsive."
-                        : "Validation query did not return expected result.");
+                if (status.isConnected()) {
+                    String suffix = pool.isFallbackActive()
+                            ? " (H2 fallback active: " + pool.getFallbackReason() + ")"
+                            : "";
+                    status.setStatusMessage("Database connection pool is healthy and responsive." + suffix);
+                } else {
+                    status.setStatusMessage("Validation query did not return expected result.");
+                }
             }
         } catch (Exception ex) {
             long elapsedMs = Math.max(1L, (System.nanoTime() - startNanos) / 1_000_000L);
@@ -170,6 +185,12 @@ public final class DbHealthCheck {
         int getActiveBorrowedConnections();
         Connection getConnection();
         void releaseConnection(Connection conn);
+        default boolean isFallbackActive() {
+            return false;
+        }
+        default String getFallbackReason() {
+            return null;
+        }
     }
 
     /**

@@ -4,6 +4,41 @@ A full-stack Java Web application (**Jakarta Servlets 6.0 / JSP 3.1 / JSTL 3.0 +
 
 ---
 
+## Quick Start for Judges & Evaluators (Zero Setup)
+
+**Requirements:** **Java 17+** (Maven wrapper `mvnw` / `mvnw.cmd` is included; **MySQL installation is optional** for evaluation).
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/arshad-mohammad98/VR-Therapy-Session.git
+   cd VR-Therapy-Session
+   ```
+2. **Launch the application with one command:**
+   - **Windows (PowerShell / CMD):**
+     ```powershell
+     .\mvnw.cmd exec:java
+     ```
+   - **macOS / Linux:**
+     ```bash
+     ./mvnw exec:java
+     ```
+   > **Automatic MySQL -> H2 Fallback:** `db.properties` defaults to `db.mode=mysql` with `db.autoFallback=true`. If local MySQL credentials are still placeholders or MySQL is offline, `ConnectionManager` automatically activates the embedded H2 database (`./data/vrtherapy_jdbc_db`) and bootstraps `schema.sql` + `seed.sql` on first start—no manual database configuration needed to evaluate the running application.
+   > When starting without a local SSL keystore (`vrtherapy.p12`), HTTP sensor routes stay smoothly accessible on `http://localhost:8080`.
+3. **Open in your browser:**
+   - **App URL:** http://localhost:8080/login
+   - **Interactive Simulator:** http://localhost:8080/simulator
+   - **Database Diagrams (open locally in Chrome/Edge):** [`docs/er-diagram.html`](docs/er-diagram.html) and [`docs/database-tables.html`](docs/database-tables.html)
+4. **Sign in to evaluate all 3 roles:**
+   - **Admin:** `admin` / `admin123` *(check `/admin/status` for live JDBC Health Check)*
+   - **Therapist:** `therapist1` / `therapist123`
+   - **Patient:** `patient1` / `patient123`
+5. **Run all unit & integration tests:**
+   ```powershell
+   .\mvnw.cmd test
+   ```
+
+---
+
 ## 1. Overview & Problem Statement
 
 Anxiety disorders, phobias (e.g., acrophobia, social anxiety, claustrophobia, PTSD triggers), and panic conditions respond strongly to structured exposure therapy, yet traditional clinical sessions face three key limitations:
@@ -86,9 +121,10 @@ Anxiety disorders, phobias (e.g., acrophobia, social anxiety, claustrophobia, PT
      ```bash
      mysql -u your_username -p < seed.sql
      ```
-3. **Configure `db.properties`** (edit both root `db.properties` and `src/main/resources/db.properties` before building the WAR; `db.mode=mysql` is already set as the default):
+3. **Configure `db.properties`** (edit both root `db.properties` and `src/main/resources/db.properties` before building the WAR, or pass `-Dvr.db.user=... -Dvr.db.password=...`; `db.mode=mysql` and `db.autoFallback=true` are set by default):
    ```properties
    db.mode=mysql
+   db.autoFallback=true
    db.mysql.url=jdbc:mysql://localhost:3306/vrtherapy_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
    db.mysql.user=your_username
    db.mysql.password=your_password
@@ -96,7 +132,7 @@ Anxiety disorders, phobias (e.g., acrophobia, social anxiety, claustrophobia, PT
    pool.maxSize=20
    pool.connectionTimeoutMs=5000
    ```
-   > **Optional Embedded H2 Fallback:** If MySQL 8 is not available on a demo machine, set `db.mode=embedded` in `db.properties` (or pass `-Dvr.db.mode=embedded` / `VR_DB_MODE=embedded`) to use the optional zero-setup H2 database (`./data/vrtherapy_jdbc_db`) which auto-runs `schema.sql` and `seed.sql` at startup. Note that `mvn test` uses this H2 fallback automatically via Surefire so unit tests pass without requiring a local MySQL instance.
+   > **Automatic & Manual H2 Fallback:** With `db.autoFallback=true`, if MySQL credentials remain placeholders or MySQL is offline, the app falls back to the embedded H2 database (`./data/vrtherapy_jdbc_db`) and bootstraps `schema.sql` + `seed.sql` automatically. Set `db.autoFallback=false` (or `-Dvr.db.autoFallback=false`) for strict MySQL-only mode, or pass `-Dvr.db.mode=embedded` to select H2 directly. `mvn test` uses H2 automatically via Surefire.
 4. **Build the WAR package**:
    ```bash
    mvn clean package
@@ -186,7 +222,7 @@ Java Project/
     │   │   ├── strategy/                 # Strategy pattern calculators for badge awards and post-feedback intensity adaptation
     │   │   ├── thread/                   # Daemon background workers monitoring device heartbeats, reminders, and stale sessions
     │   │   ├── util/                     # ConnectionManager JDBC pool, DbHealthCheck, password/validation/CSV utilities
-    │   │   └── vrenvironment/            # Concrete VR scene descriptor abstractions (CalmBeach, ForestSanctuary, GlassElevator, etc.)
+    │   │   └── vrenvironment/            # Concrete VR scene descriptors (Beach, Forest, Heights, Social, BreathingRoom, NightSky)
     │   ├── resources/
     │   │   ├── app.properties            # Server HTTP/HTTPS ports, keystore path, and redirect toggles
     │   │   ├── db.properties             # Classpath database configuration mirror
@@ -195,7 +231,7 @@ Java Project/
     │   └── webapp/
     │       ├── WEB-INF/web.xml           # Deployment descriptor, listeners, filters, and error mappings
     │       ├── WEB-INF/views/            # Responsive JSP templates organized by role (admin, therapist, patient, vr, shared, layout)
-    │       └── static/                   # Shared theme stylesheet (style.css), client helpers (app.js), and Three.js WebXR scenes
+    │       └── static/                   # Shared theme stylesheet (style.css), client helpers (app.js), and A-Frame/WebXR scenes
     └── test/java/com/vrtherapy/          # JUnit 5 & Mockito test suites (models, services, strategies, filters, JDBC health check)
 ```
 
@@ -235,20 +271,20 @@ Full column definitions, foreign keys, indexes, and ER diagrams are documented i
 
 ## 10. Screenshots (`/docs/screenshots/`)
 
-Screenshots added under `docs/screenshots/` are tracked using [`docs/screenshots/README.md`](docs/screenshots/README.md):
+Captured application screenshots stored under `docs/screenshots/` (checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md)):
 
 | Screen | Screenshot Preview |
 | :--- | :--- |
 | Login Page | ![Login Screen](docs/screenshots/Login.png) |
 | Therapist Dashboard | ![Therapist Dashboard](docs/screenshots/Therapist%20Dashboard.png) |
-| VR Session Designer | ![Session Design](docs/screenshots/03-session-design.png) *(pending capture)* |
 | Live VR Control Room | ![Live Control Room](docs/screenshots/Live%20Room.png) |
-| Device Pairing | ![Device Pairing](docs/screenshots/05-device-pairing.png) *(pending capture)* |
 | Immersive VR Session | ![VR Session](docs/screenshots/VR.png) |
 | Patient Dashboard | ![Patient Dashboard](docs/screenshots/Patient%20Dashboard.png) |
 | Admin Dashboard | ![Admin Dashboard](docs/screenshots/Admin%20Dashboard.png) |
 | Admin Status & JDBC Health | ![Admin JDBC Health](docs/screenshots/Admin%20JDBC.png) |
 | Database ER Diagram | ![ER Diagram](docs/screenshots/ER%20Diagram.png) |
+
+*(Optional additional captures tracked in [`docs/screenshots/README.md`](docs/screenshots/README.md): VR Session Designer and Patient Device Pairing.)*
 
 ---
 

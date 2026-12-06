@@ -6,6 +6,7 @@
 # ==============================================================================
 
 db.mode=mysql
+db.autoFallback=true
 
 # MySQL 8.x Connection Settings
 db.mysql.driver=com.mysql.cj.jdbc.Driver

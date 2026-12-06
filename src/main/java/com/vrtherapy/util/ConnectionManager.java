@@ -31,10 +31,12 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>Architectural Responsibilities:</p>
  * <ul>
  *   <li>Loads database configuration from {@code db.properties} (or system/environment overrides
- *       {@code vr.db.mode} / {@code VR_DB_MODE}, {@code VR_DB_URL}, {@code VR_DB_USER},
- *       {@code VR_DB_PASSWORD}) without embedding hard-coded database credentials in Java source code.</li>
- *   <li>Uses MySQL 8 ({@code db.mode=mysql}) as the primary default, with embedded H2 in MySQL
- *       compatibility mode ({@code db.mode=embedded}) available as an optional fallback.</li>
+ *       {@code vr.db.mode} / {@code VR_DB_MODE}, {@code vr.db.url} / {@code VR_DB_URL},
+ *       {@code vr.db.user} / {@code VR_DB_USER}, {@code vr.db.password} / {@code VR_DB_PASSWORD},
+ *       {@code vr.db.autoFallback} / {@code VR_DB_AUTO_FALLBACK}) without embedding hard-coded database credentials.</li>
+ *   <li>Uses MySQL 8 ({@code db.mode=mysql}) as the primary default, with automatic fallback
+ *       ({@code db.autoFallback=true}) to embedded H2 ({@code db.mode=embedded}) when MySQL credentials
+ *       are still placeholders or a local MySQL server is unavailable.</li>
  *   <li>Manages connection borrowing, liveness validation, pool growth up to {@code pool.maxSize},
  *       deterministic connection return via {@link #releaseConnection(Connection)}, and
  *       atomic multi-statement transactions via {@link #executeTransaction(TransactionCallback)}.</li>
@@ -61,6 +63,9 @@ public class ConnectionManager {
     private String dbUrl;
     private String dbUser;
     private String dbPassword;
+    private boolean autoFallback = true;
+    private boolean fallbackActive = false;
+    private String fallbackReason;
     private int initialSize = 5;
     private int maxSize = 20;
     private long connectionTimeoutMs = 5000;
@@ -68,9 +73,8 @@ public class ConnectionManager {
 
     private ConnectionManager() {
         loadConfiguration();
-        initializeDriver();
         this.pool = new ArrayBlockingQueue<>(maxSize);
-        initializePool();
+        initializeWithFallbackSupport();
         bootstrapDatabaseIfNecessary();
     }
 
@@ -125,6 +129,11 @@ public class ConnectionManager {
         String sysMode = System.getProperty("vr.db.mode");
         String envMode = System.getenv("VR_DB_MODE");
         this.dbMode = firstNonBlank(sysMode, envMode, props.getProperty("db.mode"), "mysql");
+        this.autoFallback = Boolean.parseBoolean(firstNonBlank(
+                System.getProperty("vr.db.autoFallback"),
+                System.getenv("VR_DB_AUTO_FALLBACK"),
+                props.getProperty("db.autoFallback"),
+                "true"));
 
         if ("mysql".equalsIgnoreCase(dbMode)) {
             this.dbDriver = firstNonBlank(
@@ -132,40 +141,36 @@ public class ConnectionManager {
                     props.getProperty("db.driver"),
                     "com.mysql.cj.jdbc.Driver");
             this.dbUrl = firstNonBlank(
+                    System.getProperty("vr.db.url"),
                     System.getenv("VR_DB_URL"),
                     props.getProperty("db.mysql.url"),
                     props.getProperty("db.url"),
                     null);
             this.dbUser = firstNonBlank(
+                    System.getProperty("vr.db.user"),
                     System.getenv("VR_DB_USER"),
                     props.getProperty("db.mysql.user"),
                     props.getProperty("db.username"),
                     props.getProperty("db.user"));
             this.dbPassword = firstNonNull(
+                    System.getProperty("vr.db.password"),
                     System.getenv("VR_DB_PASSWORD"),
                     props.getProperty("db.mysql.password"),
                     props.getProperty("db.password"));
 
-            if (dbUrl == null || dbUrl.isBlank()) {
-                throw new DatabaseException(
-                        "MySQL mode is enabled, but 'db.mysql.url' is missing in db.properties.");
-            }
-            if (dbUser == null || dbUser.isBlank() || "your_username".equalsIgnoreCase(dbUser.trim())) {
-                throw new DatabaseException(
-                        "MySQL mode is enabled, but 'db.mysql.user' is not configured in db.properties (or VR_DB_USER). "
-                                + "Update db.properties with MySQL credentials or set db.mode=embedded for the optional H2 fallback.");
-            }
-            if (dbPassword == null || "your_password".equals(dbPassword.trim())) {
-                throw new DatabaseException(
-                        "MySQL mode is enabled, but 'db.mysql.password' still contains a placeholder in db.properties. "
-                                + "Update db.properties with MySQL credentials or set db.mode=embedded for the optional H2 fallback.");
+            String missingReason = validateMysqlSettings();
+            if (missingReason != null) {
+                if (autoFallback) {
+                    logger.warn("{} Falling back automatically to embedded H2 database so the app starts cleanly.", missingReason);
+                    this.fallbackActive = true;
+                    this.fallbackReason = missingReason;
+                    applyEmbeddedSettings();
+                } else {
+                    throw new DatabaseException(missingReason);
+                }
             }
         } else {
-            this.dbMode = "embedded";
-            this.dbDriver = firstNonBlank(props.getProperty("db.embedded.driver"), DEFAULT_EMBEDDED_DRIVER);
-            this.dbUrl = firstNonBlank(System.getenv("VR_DB_URL"), props.getProperty("db.embedded.url"), DEFAULT_EMBEDDED_URL);
-            this.dbUser = firstNonNull(System.getenv("VR_DB_USER"), props.getProperty("db.embedded.user"), "");
-            this.dbPassword = firstNonNull(System.getenv("VR_DB_PASSWORD"), props.getProperty("db.embedded.password"), "");
+            applyEmbeddedSettings();
         }
 
         this.initialSize = parseIntProperty("pool.initialSize", 5, 1);
@@ -173,6 +178,81 @@ public class ConnectionManager {
         this.connectionTimeoutMs = parseLongProperty("pool.connectionTimeoutMs", 5000L, 500L);
         logger.info("Database pool configured in [{}] mode (initialSize={}, maxSize={}, url={}).",
                 dbMode, initialSize, maxSize, sanitizeJdbcUrl(dbUrl));
+    }
+
+    private String validateMysqlSettings() {
+        if (dbUrl == null || dbUrl.isBlank()) {
+            return "MySQL mode is enabled, but 'db.mysql.url' is missing in db.properties.";
+        }
+        if (isPlaceholderOrBlank(dbUser, "your_username", "your_mysql_user")) {
+            return "MySQL credentials are not configured in db.properties ('db.mysql.user' is unset/placeholder).";
+        }
+        if (dbPassword == null || isPlaceholder(dbPassword, "your_password")) {
+            return "MySQL credentials are not configured in db.properties ('db.mysql.password' is unset/placeholder).";
+        }
+        return null;
+    }
+
+    private void applyEmbeddedSettings() {
+        this.dbMode = "embedded";
+        this.dbDriver = firstNonBlank(props.getProperty("db.embedded.driver"), DEFAULT_EMBEDDED_DRIVER);
+        this.dbUrl = firstNonBlank(
+                System.getProperty("vr.db.url"),
+                System.getenv("VR_DB_URL"),
+                props.getProperty("db.embedded.url"),
+                DEFAULT_EMBEDDED_URL);
+        this.dbUser = firstNonNull(
+                System.getProperty("vr.db.user"),
+                System.getenv("VR_DB_USER"),
+                props.getProperty("db.embedded.user"),
+                "");
+        this.dbPassword = firstNonNull(
+                System.getProperty("vr.db.password"),
+                System.getenv("VR_DB_PASSWORD"),
+                props.getProperty("db.embedded.password"),
+                "");
+    }
+
+    private void initializeWithFallbackSupport() {
+        try {
+            initializeDriver();
+            initializePool();
+        } catch (DatabaseException ex) {
+            if ("mysql".equalsIgnoreCase(dbMode) && autoFallback) {
+                drainPoolQuietly();
+                String reason = "Unable to reach MySQL server (" + ex.getMessage() + ")";
+                logger.warn("{}. Automatically falling back to zero-setup embedded H2 database.", reason);
+                this.fallbackActive = true;
+                this.fallbackReason = reason;
+                applyEmbeddedSettings();
+                initializeDriver();
+                initializePool();
+                return;
+            }
+            throw ex;
+        }
+    }
+
+    private void drainPoolQuietly() {
+        Connection conn;
+        while ((conn = pool.poll()) != null) {
+            closeQuietly(conn);
+        }
+        totalAllocatedConnections.set(0);
+    }
+
+    private static boolean isPlaceholderOrBlank(String value, String... placeholders) {
+        return value == null || value.isBlank() || isPlaceholder(value, placeholders);
+    }
+
+    private static boolean isPlaceholder(String value, String... placeholders) {
+        String trimmed = value.trim();
+        for (String placeholder : placeholders) {
+            if (placeholder.equalsIgnoreCase(trimmed)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void initializeDriver() {
@@ -459,6 +539,20 @@ public class ConnectionManager {
      */
     public int getActiveBorrowedConnections() {
         return Math.max(0, totalAllocatedConnections.get() - pool.size());
+    }
+
+    /**
+     * Returns whether automatic H2 fallback was triggered instead of connecting to MySQL.
+     */
+    public boolean isFallbackActive() {
+        return fallbackActive;
+    }
+
+    /**
+     * Returns the reason automatic H2 fallback was activated, or {@code null} when primary mode succeeded.
+     */
+    public String getFallbackReason() {
+        return fallbackReason;
     }
 
     /**

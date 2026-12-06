@@ -90,4 +90,26 @@ class HttpsRedirectFilterTest {
 
         verify(resp, never()).sendRedirect(Mockito.anyString());
     }
+
+    @Test
+    @DisplayName("Should skip redirect when embedded Tomcat starts without HTTPS enabled")
+    void testDoFilterSkipsRedirectWhenEmbeddedHttpsInactive() throws Exception {
+        HttpServletRequest req = Mockito.mock(HttpServletRequest.class);
+        HttpServletResponse resp = Mockito.mock(HttpServletResponse.class);
+        FilterChain chain = Mockito.mock(FilterChain.class);
+
+        when(req.isSecure()).thenReturn(false);
+        when(req.getHeader("X-Forwarded-Proto")).thenReturn(null);
+        when(req.getRequestURI()).thenReturn("/vr/launch");
+        when(req.getContextPath()).thenReturn("");
+
+        System.setProperty("vr.embedded.https.active", "false");
+        try {
+            filter.doFilter(req, resp, chain);
+            verify(resp, never()).sendRedirect(Mockito.anyString());
+            verify(chain).doFilter(req, resp);
+        } finally {
+            System.clearProperty("vr.embedded.https.active");
+        }
+    }
 }

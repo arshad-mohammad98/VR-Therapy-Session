@@ -93,8 +93,9 @@ public class HttpsRedirectFilter implements Filter {
         }
 
         boolean isSecure = httpRequest.isSecure() || "https".equalsIgnoreCase(httpRequest.getHeader("X-Forwarded-Proto"));
+        boolean embeddedHttpsDisabled = "false".equalsIgnoreCase(System.getProperty("vr.embedded.https.active"));
 
-        if (!isSecure && redirectEnabled && shouldRedirect(httpRequest)) {
+        if (!isSecure && !embeddedHttpsDisabled && redirectEnabled && shouldRedirect(httpRequest)) {
             String serverName = httpRequest.getServerName();
             String uri = httpRequest.getRequestURI();
             String queryString = httpRequest.getQueryString();

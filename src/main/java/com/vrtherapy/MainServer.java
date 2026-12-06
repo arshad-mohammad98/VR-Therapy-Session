@@ -91,6 +91,7 @@ public class MainServer {
                 logger.warn("Failed to initialize HTTPS connector on port {}: {}", httpsPort, ex.getMessage());
             }
         }
+        System.setProperty("vr.embedded.https.active", String.valueOf(httpsEnabled));
 
         File webappDir = new File("src/main/webapp");
         if (!webappDir.exists()) {
